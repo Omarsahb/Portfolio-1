@@ -1593,7 +1593,11 @@ function ScrollTop() {
 }
 /* -------------------------------- page -------------------------------- */
 export default function Page() {
-  const year = new Date().getFullYear();
+  const [year, setYear] = useState(2026);
+
+useEffect(() => {
+  setYear(new Date().getFullYear());
+}, []);
   return (
     <div className="op">
       <style>{CSS}</style>
