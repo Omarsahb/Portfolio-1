@@ -1,0 +1,1838 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+/* ============================================================
+OMAR — PERSONAL PORTFOLIO · single-file app/page.js
+VERSION 2
+✓ v2: Pillars = true full-bleed rows (edge-to-edge, content
+      still aligned to container grid, fully responsive)
+✓ v2: Orbiting tool ring behind the Rubik's cube — 30s spin,
+      counter-rotating chips, pinned inside the cube viewport
+✓ Pillar buttons restyled (glow pill) + pinned to one baseline
+✓ Elevated section = 3 full-width stacked rows
+✓ Portfolio = alternating full-width showcase rows
+✓ Timeline: scroll-progress spine + pop dots + directional reveals
+✓ Rubik's cube: true layer pivots, exact matrices, IO-gated rAF
+Theme unchanged: electric blue #139BFD on deep navy
+============================================================ */
+const CSS = `
+html{scroll-behavior:smooth;scroll-padding-top:104px;scrollbar-color:#139BFD #070C20;scrollbar-width:thin}
+body{margin:0;background:#050A19}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#050A19}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#139BFD,#7A5CFF);border-radius:8px;border:2px solid #050A19}
+::-webkit-scrollbar-thumb:hover{background:#4FC3FF}
+::selection{background:rgba(19,155,253,.35);color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #139BFD;outline-offset:2px}
+.op{--blue:#139BFD;--blue-deep:#046BD2;--cyan:#00AAFF;--violet:#7A5CFF;--navy:#070C20;--navy-2:#0B1535;--bg:#050A19;--white:#fff;--muted:rgba(255,255,255,.74);--line:rgba(19,155,253,.22);--success:#34D399;--danger:#FF6B81;--container:1750px;--header-h:92px;--section-gap:clamp(64px,7vw,100px);
+font-family:'Jost',system-ui,sans-serif;color:var(--white);background:var(--bg);min-height:100vh;overflow-x:clip}
+.op *,.op *::before,.op *::after{box-sizing:border-box}
+.op h1,.op h2,.op h3,.op h4,.op p{margin:0}
+.op a{color:inherit;text-decoration:none}
+.op ul{list-style:none;margin:0;padding:0}
+.op img,.op svg,.op video{display:block;max-width:100%}
+.op button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.op-container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:clamp(20px,4vw,56px);position:relative;z-index:3}
+/* ---------- ambient ---------- */
+.op-aurora{position:fixed;inset:-12%;z-index:0;pointer-events:none}
+.op-aurora::before,.op-aurora::after{content:"";position:absolute;inset:0;will-change:transform}
+.op-aurora::before{background:radial-gradient(42% 36% at 18% 12%,rgba(19,155,253,.12),transparent 70%);animation:opDriftA 44s ease-in-out infinite alternate}
+.op-aurora::after{background:radial-gradient(40% 34% at 84% 86%,rgba(122,92,255,.12),transparent 70%),radial-gradient(24% 22% at 68% 30%,rgba(0,170,255,.06),transparent 70%);animation:opDriftB 36s ease-in-out infinite alternate}
+@keyframes opDriftA{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.06)}}
+@keyframes opDriftB{from{transform:translate3d(2%,1%,0) scale(1.04)}to{transform:translate3d(-3%,-2%,0) scale(1)}}
+.op-frame{position:fixed;top:14px;bottom:0;left:40px;right:40px;border:1px solid rgba(0,153,255,.22);pointer-events:none;z-index:90}
+.op-frame-svg{position:fixed;top:14px;bottom:0;left:40px;right:40px;width:calc(100% - 80px);height:calc(100% - 14px);pointer-events:none;overflow:visible;z-index:91}
+.op-frame-svg rect{fill:none;stroke:#00aaff;stroke-linecap:round;stroke-dasharray:6 19;animation:opTravel 6s linear infinite}
+.op-frame-svg .halo{stroke-width:6;opacity:.26}
+.op-frame-svg .core{stroke-width:2}
+@keyframes opTravel{to{stroke-dashoffset:-100}}
+.op-sparks{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.op-sparks span{position:absolute;bottom:-30px;width:3px;height:3px;border-radius:50%;background:#00aaff;box-shadow:0 0 5px #008cff,0 0 10px rgba(0,153,255,.8);opacity:0;will-change:transform,opacity;animation-name:opRise,opFlicker;animation-timing-function:ease-in,ease-in-out;animation-iteration-count:infinite,infinite}
+.op-sparks span:nth-child(1){left:3%;width:2px;height:2px;animation-duration:5s,.6s;animation-delay:0s,0s}
+.op-sparks span:nth-child(2){left:9%;width:4px;height:4px;animation-duration:7s,.8s;animation-delay:1.2s,0s}
+.op-sparks span:nth-child(3){left:16%;width:3px;height:3px;animation-duration:4.5s,.5s;animation-delay:2.5s,0s}
+.op-sparks span:nth-child(4){left:22%;width:5px;height:5px;animation-duration:6s,.7s;animation-delay:.5s,0s}
+.op-sparks span:nth-child(5){left:30%;width:2px;height:2px;animation-duration:5.5s,.6s;animation-delay:3s,0s}
+.op-sparks span:nth-child(6){left:37%;width:3px;height:3px;animation-duration:4s,.9s;animation-delay:1.8s,0s}
+.op-sparks span:nth-child(7){left:45%;width:6px;height:6px;animation-duration:7.5s,.5s;animation-delay:.8s,0s}
+.op-sparks span:nth-child(8){left:52%;width:2px;height:2px;animation-duration:5s,.7s;animation-delay:2.2s,0s}
+.op-sparks span:nth-child(9){left:58%;width:4px;height:4px;animation-duration:6.5s,.6s;animation-delay:3.5s,0s}
+.op-sparks span:nth-child(10){left:65%;width:3px;height:3px;animation-duration:4.5s,.8s;animation-delay:.2s,0s}
+.op-sparks span:nth-child(11){left:71%;width:5px;height:5px;animation-duration:6s,.5s;animation-delay:1.5s,0s}
+.op-sparks span:nth-child(12){left:78%;width:2px;height:2px;animation-duration:5s,.9s;animation-delay:2.8s,0s}
+.op-sparks span:nth-child(13){left:84%;width:3px;height:3px;animation-duration:7s,.6s;animation-delay:.6s,0s}
+.op-sparks span:nth-child(14){left:90%;width:4px;height:4px;animation-duration:4.5s,.7s;animation-delay:3.2s,0s}
+.op-sparks span:nth-child(15){left:96%;width:2px;height:2px;animation-duration:5.5s,.5s;animation-delay:1s,0s}
+.op-sparks span:nth-child(16){left:12%;width:3px;height:3px;animation-duration:6.5s,.8s;animation-delay:4s,0s}
+.op-sparks span:nth-child(17){left:26%;width:5px;height:5px;animation-duration:5s,.6s;animation-delay:4.5s,0s}
+.op-sparks span:nth-child(18){left:48%;width:2px;height:2px;animation-duration:4s,.9s;animation-delay:3.8s,0s}
+.op-sparks span:nth-child(19){left:68%;width:4px;height:4px;animation-duration:6s,.7s;animation-delay:4.2s,0s}
+.op-sparks span:nth-child(20){left:88%;width:3px;height:3px;animation-duration:5.5s,.5s;animation-delay:3.6s,0s}
+@keyframes opRise{0%{transform:translateY(0) translateX(0) scale(1);opacity:0}10%{opacity:1}30%{transform:translateY(-25vh) translateX(12px) scale(.9)}50%{transform:translateY(-45vh) translateX(-14px) scale(.8)}70%{transform:translateY(-65vh) translateX(10px) scale(.6)}90%{opacity:.5}100%{transform:translateY(-95vh) translateX(-6px) scale(.3);opacity:0}}
+@keyframes opFlicker{0%,100%{opacity:1}50%{opacity:.4}}
+/* ---------- header ---------- */
+.op-header{position:fixed;top:0;left:0;right:0;z-index:50;background:linear-gradient(180deg,rgba(4,9,22,.92),rgba(4,9,22,0));transition:background .3s ease,border-color .3s ease;border-bottom:1px solid transparent}
+.op-header.is-scrolled{background:rgba(5,10,25,.96);border-bottom-color:rgba(19,155,253,.14)}
+.op-header-inner{display:flex;align-items:center;gap:clamp(24px,3vw,64px);padding-block:16px}
+.op-logo{flex-shrink:0;display:block}
+.op-logo img{height:56px;width:auto}
+.op-nav{position:relative;margin-right:auto}
+.op-nav-list{display:flex;gap:clamp(22px,2.4vw,52px)}
+.op-nav-link{display:inline-block;padding:6px 0;font-weight:600;font-size:18px;letter-spacing:.3px;color:var(--white);transition:color .25s}
+.op-nav-link:hover,.op-nav-link.is-active{color:var(--blue)}
+.op-underline{position:absolute;left:0;bottom:-8px;height:3px;pointer-events:none;will-change:transform}
+.op-underline span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--violet));box-shadow:0 0 10px rgba(19,155,253,.9),0 0 22px rgba(122,92,255,.5)}
+.op-socials{display:flex;align-items:center;gap:22px}
+.op-social{color:var(--white);transition:color .25s,transform .25s;display:inline-flex}
+.op-social:hover{color:var(--blue);transform:scale(1.18)}
+.op-burger{display:none;flex-direction:column;gap:5px;padding:10px}
+.op-burger span{width:24px;height:2px;background:#fff;border-radius:2px;transition:transform .3s,opacity .3s}
+.op-burger.is-open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.op-burger.is-open span:nth-child(2){opacity:0}
+.op-burger.is-open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.op-mobile{position:absolute;top:100%;left:0;right:0;background:rgba(5,10,25,.98);border-bottom:1px solid var(--line);padding:14px clamp(20px,4vw,56px) 20px;display:grid;gap:4px;animation:opFadeDown .25s ease both}
+.op-mobile a{padding:13px 10px;border-radius:8px;font-weight:600;font-size:18px;transition:background .2s,color .2s}
+.op-mobile a:hover,.op-mobile a.is-active{background:rgba(19,155,253,.12);color:var(--blue)}
+/* ---------- hero ---------- */
+.op-hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:calc(var(--header-h) + 52px) 0 84px;background:var(--bg)}
+.op-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.op-hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,10,25,.88) 0%,rgba(5,10,25,.78) 55%,rgba(5,10,25,.94) 100%),radial-gradient(60% 60% at 70% 40%,rgba(19,155,253,.08),transparent 70%)}
+.op-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,5vw,90px);align-items:center}
+.op-hello{font-family:'Montserrat',sans-serif;font-weight:600;font-size:clamp(26px,2.1vw,34px);margin-bottom:24px;animation:opFadeDown .9s .1s ease both}
+.op-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:clamp(48px,5.2vw,88px);line-height:1.08;letter-spacing:.5px;text-transform:uppercase;color:#fff;margin-bottom:22px;
+text-shadow:0 0 4px rgba(255,255,255,.85),0 0 12px rgba(79,195,255,.9),0 0 28px #139BFD,0 0 56px #139BFD,0 0 96px rgba(19,155,253,.55);animation:opFadeIn 1s .25s ease both}
+.op-rotator{display:flex;align-items:baseline;gap:.35em;font-family:'Montserrat',sans-serif;font-weight:600;font-size:clamp(24px,2.3vw,38px);margin-bottom:32px;animation:opFadeLeft .9s .4s ease both}
+.op-words{display:inline-grid;overflow:hidden;line-height:1.35}
+.op-word{grid-area:1/1;white-space:nowrap;color:var(--blue);opacity:0}
+.op-word.in{animation:opWordIn .45s cubic-bezier(.2,.7,.3,1) both}
+.op-word.out{animation:opWordOut .45s ease both}
+@keyframes opWordIn{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes opWordOut{from{transform:translateY(0);opacity:1}to{transform:translateY(100%);opacity:0}}
+.op-lead{max-width:640px;color:rgba(255,255,255,.92);font-size:clamp(17px,1.3vw,20px);line-height:1.75;margin-bottom:48px;animation:opFadeLeft .9s .5s ease both}
+.op-cta{display:inline-flex;align-items:center;gap:10px;padding:17px 44px;border-radius:999px;font-weight:600;font-size:16px;letter-spacing:.4px;color:#fff;border:1px solid rgba(19,155,253,.65);
+background:linear-gradient(180deg,rgba(19,155,253,.28),rgba(7,12,32,.92));box-shadow:0 0 18px rgba(19,155,253,.35),inset 0 0 12px rgba(19,155,253,.18);
+transition:background .3s,box-shadow .3s,transform .3s;animation:opFadeIn .9s .65s ease both}
+.op-cta:hover{background:var(--blue);box-shadow:0 0 32px rgba(19,155,253,.6);transform:translateY(-2px)}
+.op-tilt{position:relative;width:100%;max-width:720px;height:min(500px,58vh);min-height:320px;margin-left:auto;background:rgba(7,12,32,.55);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:1000px;box-shadow:inset 0 0 60px rgba(19,155,253,.05);animation:opFadeRight 1s .4s ease both}
+.op-tile{width:140px;height:140px;background:rgba(19,155,253,.05);border:1px solid rgba(19,155,253,.4);border-radius:12px;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transition:transform .12s ease-out,box-shadow .3s,border-color .3s;box-shadow:0 10px 30px rgba(0,0,0,.5);will-change:transform}
+.op-tilt:hover .op-tile{border-color:var(--blue);box-shadow:0 15px 35px rgba(19,155,253,.25)}
+.op-tile-text{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:#fff;transform:translateZ(30px);text-shadow:0 0 15px var(--blue)}
+/* ---------- sections ---------- */
+.op-section{position:relative;padding:var(--section-gap) 0;scroll-margin-top:104px}
+#Services{background:radial-gradient(55% 45% at 12% 0%,rgba(19,155,253,.07),transparent 70%)}
+#About{background:radial-gradient(50% 45% at 90% 10%,rgba(122,92,255,.08),transparent 70%)}
+#Resume{background:radial-gradient(50% 45% at 8% 20%,rgba(0,170,255,.06),transparent 70%)}
+#Portfolio{background:radial-gradient(55% 40% at 85% 5%,rgba(19,155,253,.07),transparent 70%)}
+#Contact{background:var(--bg);isolation:isolate;overflow:hidden}
+#Contact .op-contact-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,10,25,.88) 0%,rgba(5,10,25,.78) 55%,rgba(5,10,25,.94) 100%),radial-gradient(60% 60% at 70% 40%,rgba(19,155,253,.08),transparent 70%)}
+.op-kicker{display:inline-flex;align-items:center;gap:10px;color:var(--blue);font-weight:600;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+.op-kicker::before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:2px;box-shadow:0 0 8px rgba(19,155,253,.8)}
+.op-h2{font-family:'Montserrat',sans-serif;font-weight:700;font-size:clamp(30px,3vw,48px);line-height:1.22;margin-bottom:20px}
+.op-section-lead{color:var(--muted);font-size:clamp(17px,1.25vw,19px);line-height:1.75;max-width:680px;margin-bottom:52px}
+.op-center{text-align:center}
+.op-center .op-section-lead{margin-inline:auto}
+.op-center .op-kicker{justify-content:center}
+.op-stretch{display:flex}
+.op-stretch>.op-glow{flex:1}
+.op-subhead{margin-top:clamp(72px,8vw,110px)}
+/* services */
+.op-services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:28px}
+.op-svc{position:relative;overflow:hidden;text-align:center;padding:42px 22px 40px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(165deg,rgba(11,21,53,.75),rgba(7,12,32,.9));transition:border-color .4s,box-shadow .4s,transform .4s;min-height:200px}
+.op-svc:hover{border-color:rgba(19,155,253,.55);box-shadow:0 18px 44px -18px rgba(19,155,253,.45);transform:translateY(-6px)}
+.op-svc-icon{width:64px;height:64px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;color:var(--blue);background:rgba(19,155,253,.1);border:1px solid rgba(19,155,253,.35);transition:margin .5s,box-shadow .5s}
+.op-svc:hover .op-svc-icon{margin-top:8px;box-shadow:0 0 22px rgba(19,155,253,.5)}
+.op-svc-title{font-family:'Montserrat',sans-serif;font-weight:600;font-size:21px;transition:transform .5s}
+.op-svc:hover .op-svc-title{transform:translateY(-6px)}
+.op-svc-stat{position:absolute;left:0;right:0;bottom:24px;color:var(--blue);font-weight:600;font-size:16px;letter-spacing:.5px;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .5s}
+.op-svc:hover .op-svc-stat{opacity:1;transform:translateY(0)}
+.op-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+.op-stat-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:clamp(22px,1.9vw,29px);margin-bottom:14px}
+.op-stat-title em{font-style:normal;color:var(--blue);text-shadow:0 0 18px rgba(19,155,253,.6)}
+.op-stat-text{color:var(--muted);font-size:17px;line-height:1.75}
+/* glow card */
+.op-glow{position:relative;width:100%;height:100%;border-radius:18px;display:flex;flex-direction:column}
+.op-glow-borderbox{position:absolute;inset:0;overflow:hidden;border-radius:18px}
+.op-glow-border{position:absolute;left:0;top:0;width:200px;height:200px;border-radius:50%;pointer-events:none;z-index:1;opacity:0;mix-blend-mode:screen;transform:translate3d(-50%,-50%,0);transition:opacity .25s;will-change:transform,opacity;
+background:radial-gradient(circle,#046bd2 0%,rgba(19,155,253,.5) 30%,rgba(0,0,0,.25) 60%,transparent 80%)}
+.op-glow-card{position:relative;margin:2px;flex:1;display:flex;align-items:stretch;z-index:2;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#0B1535,#070C20);contain:paint}
+.op-glow-cursor{position:absolute;left:0;top:0;width:400px;height:400px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;transform:translate3d(-50%,-50%,0);transition:opacity .25s;will-change:transform,opacity;background:radial-gradient(circle,rgba(54,0,255,.19) 0%,transparent 70%)}
+.op-glow-content{position:relative;z-index:3;color:#fff;padding:30px 32px;width:100%;display:flex;flex-direction:column;justify-content:center}
+/* skills */
+.op-skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,4vw,80px);margin-bottom:clamp(56px,6vw,84px)}
+.op-skills-h{font-family:'Montserrat',sans-serif;font-weight:600;font-size:25px;margin-bottom:28px}
+.op-bar{margin-bottom:24px}
+.op-bar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.op-bar-name{font-weight:500;font-size:17px;letter-spacing:.4px}
+.op-bar-pct{color:var(--blue);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.op-bar-track{height:9px;border-radius:99px;background:rgba(19,155,253,.12);border:1px solid rgba(19,155,253,.18);overflow:hidden}
+.op-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue-deep),var(--blue) 60%,var(--cyan));box-shadow:0 0 12px rgba(19,155,253,.7);width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+/* story + resume */
+.op-story-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:28px;align-items:stretch}
+.op-story-cards{display:grid;gap:20px;grid-template-rows:repeat(3,1fr)}
+.op-story-title{font-family:'Montserrat',sans-serif;font-weight:600;font-size:22px;margin-bottom:12px}
+.op-story-title b{color:var(--blue);font-weight:700}
+.op-story-text{color:var(--muted);font-size:17px;line-height:1.75}
+.op-shot{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(150deg,#0B1535 0%,#070C20 55%,rgba(19,155,253,.25) 130%);box-shadow:0 24px 60px -24px rgba(19,155,253,.35)}
+.op-shot img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.op-shot:hover img{transform:scale(1.05)}
+.op-shot-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.op-shot-fallback b{font-family:'Montserrat',sans-serif;font-weight:900;font-size:44px;color:#fff;text-shadow:0 0 24px var(--blue)}
+.op-shot-fallback span{display:block;margin-top:8px;color:var(--muted);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+.op-story-grid .op-shot,.op-resume-grid .op-shot{height:100%;min-height:400px}
+.op-resume-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:stretch}
+.op-exp-cards{display:grid;gap:20px;grid-template-rows:repeat(2,1fr)}
+.op-exp-role{font-family:'Montserrat',sans-serif;font-weight:700;font-size:24px;margin-bottom:8px}
+.op-exp-meta{color:var(--blue);font-weight:600;font-size:15px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px}
+.op-exp-text{color:var(--muted);font-size:17px;line-height:1.75}
+/* ---------- rubik cube ---------- */
+.op-cube-wrap{position:relative;height:230vh;width:100%;overflow-anchor:none}
+.op-cube-sticky{position:absolute;top:0;left:0;width:100%;height:100vh;height:100svh;min-height:520px;display:grid;place-items:center;overflow:hidden;perspective:1200px;z-index:20;pointer-events:none}
+.op-cube-stage{width:240px;height:240px;position:relative;z-index:2;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-34deg);will-change:transform}
+.op-cube{position:absolute;inset:0;transform-style:preserve-3d}
+.op-sticker{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border:2px solid var(--navy);border-radius:6px;backface-visibility:hidden;transform-origin:50% 50%;will-change:transform;
+box-shadow:inset 0 2px 4px rgba(255,255,255,.2),inset 0 -4px 7px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18)}
+.op-sticker.blue{background:var(--blue)}
+.op-sticker.white{background:#fff}
+.op-sticker.navy{background:var(--navy-2)}
+.op-sticker.logo{background:linear-gradient(135deg,#2cb6ff 0%,#0f8ce6 55%,#0b6fb8 100%);display:grid;place-items:center;color:#fff;font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;letter-spacing:-2px;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.op-cube-shadow{position:absolute;z-index:0;width:330px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(19,155,253,.24),transparent 68%);transform:translateY(130px);filter:blur(14px);pointer-events:none;transition:opacity .4s}
+/* ---------- v2: orbiting tool ring (bestkhalid-style spin) ---------- */
+.op-cube-orbit{--orbit-size:min(620px,92vw,80vh);--chip:clamp(48px,11vw,82px);
+position:absolute;left:50%;top:50%;width:var(--orbit-size);height:var(--orbit-size);transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+.op-orbit-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(154,164,190,.38);
+box-shadow:0 0 34px rgba(19,155,253,.10),inset 0 0 44px rgba(19,155,253,.06);
+animation:opOrbitSpin 30s linear infinite;will-change:transform}
+.op-orbit-slot{position:absolute;left:50%;top:50%;width:0;height:0;
+transform:rotate(var(--a)) translateX(calc(var(--orbit-size) / 2)) rotate(calc(-1 * var(--a)))}
+.op-orbit-badge{position:absolute;left:0;top:0;width:var(--chip);height:var(--chip);
+margin:calc(var(--chip) / -2) 0 0 calc(var(--chip) / -2);
+animation:opOrbitSpinRev 30s linear infinite;will-change:transform}
+.op-orbit-chip{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;color:#fff;
+background:linear-gradient(160deg,rgba(11,21,53,.92),rgba(7,12,32,.96));
+border:1.5px solid rgba(19,155,253,.55);
+box-shadow:0 0 18px rgba(19,155,253,.35),0 10px 24px -10px rgba(0,0,0,.7),inset 0 0 14px rgba(19,155,253,.14)}
+.op-orbit-chip svg{width:54%;height:54%}
+.op-orbit-chip b{font-family:'Montserrat',sans-serif;font-weight:800;font-size:calc(var(--chip) * .3);letter-spacing:.5px;text-shadow:0 0 12px rgba(19,155,253,.8)}
+@keyframes opOrbitSpin{to{transform:rotate(360deg)}}
+@keyframes opOrbitSpinRev{to{transform:rotate(-360deg)}}
+.op-cube-hint{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.55);font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:5}
+.op-cube-hint svg{animation:opBob 1.6s ease-in-out infinite}
+@keyframes opBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.op-cube-solved{position:absolute;bottom:9%;left:50%;transform:translateX(-50%) translateY(8px);color:var(--blue);font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 16px rgba(19,155,253,.7);opacity:0;transition:opacity .4s,transform .4s;z-index:5}
+.op-cube-solved.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.op-cube-dots{position:absolute;bottom:calc(9% + 34px);left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:5;opacity:0;transition:opacity .3s}
+.op-cube-dots.visible{opacity:1}
+.op-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .25s,transform .25s}
+.op-dot.current{background:rgba(19,155,253,.65);transform:scale(1.4)}
+.op-dot.done{background:var(--blue)}
+/* ---------- portfolio showcase rows ---------- */
+.op-showcase{display:grid;gap:clamp(48px,5vw,72px);margin-bottom:0}
+.op-project-row{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(32px,4.5vw,72px);align-items:center}
+.op-project-row.flip .op-project-media-col{order:2}
+.op-project-row.flip .op-project-info{order:1}
+.op-project-media-col{position:relative}
+.op-project-media{aspect-ratio:16/10;margin:0}
+.op-project-num{position:absolute;top:-26px;left:-8px;z-index:4;font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(56px,5vw,84px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(19,155,253,.5);pointer-events:none;user-select:none}
+.op-project-row.flip .op-project-num{left:auto;right:-8px}
+.op-project-tag{display:inline-flex;align-items:center;gap:9px;color:var(--blue);font-weight:600;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px}
+.op-project-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.op-project-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:clamp(22px,2vw,30px);line-height:1.3;margin-bottom:16px}
+.op-project-desc{color:var(--muted);font-size:17px;line-height:1.75;margin-bottom:30px;max-width:520px}
+/* ---------- v2: pillars = TRUE full-bleed rows (edge to edge) ---------- */
+.op-pillars-stack{display:grid;gap:22px;margin-top:56px;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+.op-pillar-row{position:relative;display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:clamp(24px,3vw,48px);
+padding-block:34px;
+padding-inline:max(clamp(20px,4vw,56px),calc((100vw - var(--container)) / 2 + clamp(20px,4vw,56px)));
+border:1px solid var(--line);border-left:0;border-right:0;border-radius:0;
+background:linear-gradient(160deg,rgba(11,21,53,.72),rgba(7,12,32,.92));overflow:hidden;
+transition:border-color .35s,box-shadow .35s,transform .35s}
+.op-pillar-row::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(60% 120% at 12% 50%,rgba(19,155,253,.12),transparent 70%)}
+.op-pillar-row:hover{border-color:rgba(19,155,253,.55);box-shadow:0 18px 50px -18px rgba(19,155,253,.45);transform:translateY(-4px)}
+.op-pillar-row:hover::before{opacity:1}
+.op-pillar-icon{position:relative;z-index:1;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;box-shadow:0 0 26px rgba(19,155,253,.55),0 10px 26px -8px rgba(19,155,253,.7);transition:background .3s,box-shadow .3s,transform .3s}
+.op-pillar-row:hover .op-pillar-icon{background:var(--navy);box-shadow:0 0 0 4px #fff,0 0 30px rgba(19,155,253,.8);transform:scale(1.06)}
+.op-pillar-body{position:relative;z-index:1;min-width:0}
+.op-pillar-title{font-family:'Montserrat',sans-serif;font-weight:600;font-size:clamp(21px,1.7vw,25px);margin-bottom:10px}
+.op-pillar-text{color:var(--muted);font-size:16.5px;line-height:1.75;max-width:760px}
+.op-pillar-cta{position:relative;z-index:1;justify-self:end}
+/* ---------- glow pill button ---------- */
+.op-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 36px;border-radius:999px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14.5px;letter-spacing:.3px;color:#fff;white-space:nowrap;
+border:1.5px solid rgba(19,155,253,.85);background:linear-gradient(180deg,#0E2A4A 0%,#081426 100%);
+box-shadow:0 0 18px rgba(19,155,253,.4),0 6px 18px -6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);
+transition:box-shadow .3s,border-color .3s,transform .3s,background .3s}
+.op-btn:hover{border-color:#4FC3FF;background:linear-gradient(180deg,#123458 0%,#0A1A30 100%);box-shadow:0 0 30px rgba(19,155,253,.7),0 0 60px rgba(19,155,253,.25),inset 0 1px 0 rgba(255,255,255,.12);transform:translateY(-2px)}
+.op-btn:active{transform:translateY(0)}
+/* process */
+.op-process{position:relative;width:100%;max-width:1535px;margin:56px auto 0;padding:2px;border-radius:30px;background:var(--navy);overflow:hidden;display:flex;
+box-shadow:0 15px 60px -15px rgba(19,155,253,.4),0 30px 100px -30px rgba(0,0,0,.9)}
+.op-process::before{content:"";position:absolute;width:160%;padding-bottom:160%;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;will-change:transform;
+background-image:conic-gradient(transparent,#139BFD,#ffffff,transparent 25%);animation:opSpin 6s linear infinite}
+@keyframes opSpin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.op-process-inner{position:relative;z-index:1;width:100%;border-radius:28px;background:var(--navy);background-image:radial-gradient(circle at 50% 50%,rgba(19,155,253,.08) 0%,transparent 80%);padding:76px 44px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.op-process-inner::after{content:"";position:absolute;top:99px;left:10%;width:80%;height:1px;z-index:0;background:linear-gradient(90deg,transparent,rgba(19,155,253,.3),rgba(255,255,255,.5),rgba(19,155,253,.3),transparent)}
+.op-step{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .3s}
+.op-step:hover{transform:translateY(-10px)}
+.op-step-n{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;margin-bottom:30px;font-family:'Montserrat',sans-serif;box-shadow:0 0 18px rgba(19,155,253,.5);animation:opPulse 3s ease-in-out infinite;will-change:transform}
+@keyframes opPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.op-step-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:25px;letter-spacing:.5px;margin-bottom:16px}
+.op-step-text{color:rgba(255,255,255,.78);font-size:17px;line-height:1.7;max-width:340px}
+/* ---------- timeline ---------- */
+.op-tl-sec{background-color:rgba(7,12,32,.35);
+background-image:linear-gradient(rgba(19,155,253,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(19,155,253,.045) 1px,transparent 1px),radial-gradient(50% 40% at 50% 0%,rgba(19,155,253,.07),transparent 70%);
+background-size:30px 40px,30px 40px,auto}
+.op-tl{position:relative;display:flex;flex-direction:column;gap:64px;max-width:1180px;margin:0 auto}
+.op-tl-spine{position:absolute;top:0;bottom:0;left:50%;width:4px;transform:translateX(-50%);border-radius:4px;background:rgba(19,155,253,.12);overflow:hidden}
+.op-tl-spine-fill{position:absolute;inset:0;border-radius:4px;transform-origin:top;transform:scaleY(0);will-change:transform;
+background:linear-gradient(to bottom,var(--cyan),var(--blue) 45%,var(--violet));box-shadow:0 0 14px rgba(19,155,253,.55)}
+.op-tl-item{position:relative;display:grid;grid-template-columns:1fr 1fr}
+.op-tl-item::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;transform:translate(-50%,-50%) scale(0);border-radius:50%;background:var(--bg);border:2px solid var(--blue);box-shadow:0 0 10px rgba(19,155,253,.6);z-index:2;
+transition:transform .5s cubic-bezier(.34,1.56,.64,1),background .3s,box-shadow .3s}
+.op-tl-item.dot-on::after{transform:translate(-50%,-50%) scale(1)}
+.op-tl-item.dot-on:hover::after{background:var(--blue);box-shadow:0 0 22px rgba(19,155,253,.9)}
+.op-tl-item:nth-child(odd) .op-tl-card{grid-column:1;justify-self:end;margin-right:72px}
+.op-tl-item:nth-child(even) .op-tl-card{grid-column:2;justify-self:start;margin-left:72px}
+.op-tl-card{position:relative;width:min(470px,100%);min-width:0;padding:40px 44px 36px;border-radius:26px;background:linear-gradient(160deg,#0B1535,#070C20);border:1px solid var(--line);box-shadow:0 0 18px rgba(19,155,253,.08);
+opacity:0;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s,background .3s}
+.op-tl-item:nth-child(odd) .op-tl-card{transform:translateX(-56px)}
+.op-tl-item:nth-child(even) .op-tl-card{transform:translateX(56px)}
+.op-tl-item.card-on .op-tl-card{opacity:1;transform:translateX(0)}
+.op-tl-item.card-on .op-tl-card:hover{transform:translateY(-4px);border-color:var(--blue);background:linear-gradient(135deg,rgba(4,107,210,.4),rgba(7,12,32,.92));box-shadow:0 0 28px rgba(19,155,253,.5),0 0 60px rgba(122,92,255,.2),inset 0 0 30px rgba(19,155,253,.12)}
+.op-tl-icon{position:absolute;top:0;left:50%;width:48px;height:48px;transform:translate(-50%,-50%) scale(0);display:grid;place-items:center;border-radius:50%;background:var(--navy);border:1px solid var(--line);color:var(--blue);
+transition:transform .55s cubic-bezier(.34,1.56,.64,1) .15s,border-color .3s,box-shadow .3s}
+.op-tl-item.card-on .op-tl-icon{transform:translate(-50%,-50%) scale(1)}
+.op-tl-item.card-on .op-tl-card:hover .op-tl-icon{transform:translate(-50%,-50%) scale(1.15);border-color:var(--blue);box-shadow:0 0 16px rgba(19,155,253,.6)}
+.op-tl-date{font-size:14px;letter-spacing:.6px;color:var(--blue);font-weight:600;margin-bottom:8px}
+.op-tl-title{font-family:'Montserrat',sans-serif;font-size:25px;line-height:1.25;font-weight:700;color:#fff;margin-bottom:12px;transition:color .3s,text-shadow .3s}
+.op-tl-card:hover .op-tl-title{color:var(--blue);text-shadow:0 0 14px rgba(19,155,253,.4)}
+.op-tl-body{font-size:16px;line-height:1.75;color:var(--muted)}
+/* ---------- testimonials coverflow ---------- */
+.op-tc-sec{background:radial-gradient(60% 55% at 50% 52%,rgba(4,107,210,.16),transparent 70%)}
+.op-tc{--dx1:395px;--dx2:650px;position:relative}
+.op-tc-stage{position:relative;max-width:1500px;height:460px;margin:0 auto;perspective:1800px;touch-action:pan-y}
+.op-tc-card{position:absolute;top:50%;left:50%;width:min(440px,84vw);height:384px;padding:48px 52px 40px;border-radius:26px;background:rgba(11,21,53,.94);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.4);cursor:pointer;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.7);
+transition:transform .6s cubic-bezier(.22,.8,.3,1),opacity .5s ease,border-color .3s,box-shadow .3s,background .3s}
+.op-tc-card[data-pos="0"]{z-index:5;opacity:1;pointer-events:auto;cursor:default;transform:translate(-50%,-50%)}
+.op-tc-card[data-pos="-1"]{z-index:4;opacity:1;pointer-events:auto;transform:translate(-50%,-50%) translateX(calc(-1 * var(--dx1))) rotateY(-22deg) scale(.88)}
+.op-tc-card[data-pos="1"]{z-index:4;opacity:1;pointer-events:auto;transform:translate(-50%,-50%) translateX(var(--dx1)) rotateY(22deg) scale(.88)}
+.op-tc-card[data-pos="-2"]{z-index:3;opacity:.85;pointer-events:auto;transform:translate(-50%,-50%) translateX(calc(-1 * var(--dx2))) rotateY(-26deg) scale(.76)}
+.op-tc-card[data-pos="2"]{z-index:3;opacity:.85;pointer-events:auto;transform:translate(-50%,-50%) translateX(var(--dx2)) rotateY(26deg) scale(.76)}
+.op-tc-card[data-pos="hide"]{z-index:1}
+.op-tc-card:hover,.op-tc-card:focus-visible{border-color:var(--blue);background:linear-gradient(155deg,rgba(4,107,210,.5) 0%,rgba(11,21,53,.95) 55%,#070C20 100%);box-shadow:0 0 32px rgba(19,155,253,.55),0 0 70px rgba(122,92,255,.22),inset 0 0 40px rgba(19,155,253,.14);outline:none}
+.op-tc-top{display:flex;align-items:center;gap:20px}
+.op-tc-avatar{flex:0 0 92px;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:rgba(19,155,253,.12);border:3px solid rgba(19,155,253,.55);color:var(--blue);font-family:'Montserrat',sans-serif;font-size:30px;font-weight:800;letter-spacing:1px;transition:border-color .3s,box-shadow .3s,background .3s}
+.op-tc-card:hover .op-tc-avatar{border-color:var(--blue);background:rgba(19,155,253,.2);box-shadow:0 0 0 10px rgba(19,155,253,.12),0 0 22px rgba(19,155,253,.55)}
+.op-tc-name{font-family:'Montserrat',sans-serif;font-size:27px;line-height:1.15;font-weight:700;color:#fff;margin-bottom:5px}
+.op-tc-role{font-size:16px;color:var(--blue);font-weight:500}
+.op-tc-text{margin-top:26px;font-size:19px;line-height:1.65;font-weight:600;color:rgba(255,255,255,.92)}
+.op-tc-q{position:absolute;font-size:30px;line-height:1;font-family:Georgia,serif;color:rgba(19,155,253,.5)}
+.op-tc-q.open{left:34px;top:158px}
+.op-tc-q.close{right:34px;bottom:26px}
+.op-tc-arrow{position:absolute;top:50%;z-index:10;width:48px;height:72px;margin-top:-36px;display:grid;place-items:center;border-radius:10px;color:var(--blue-deep);transition:color .25s,transform .25s}
+.op-tc-arrow:hover,.op-tc-arrow:focus-visible{color:var(--blue);outline:none}
+.op-tc-arrow.prev{left:0}
+.op-tc-arrow.next{right:0}
+.op-tc-arrow.prev:hover{transform:translateX(-3px)}
+.op-tc-arrow.next:hover{transform:translateX(3px)}
+.op-tc-arrow svg{width:26px;height:50px}
+.op-tc-dots{display:flex;justify-content:center;gap:10px;margin-top:30px}
+.op-tc-dot{width:9px;height:9px;padding:0;border-radius:50%;background:rgba(19,155,253,.2);transition:background .3s,transform .3s,box-shadow .3s}
+.op-tc-dot:hover{background:rgba(19,155,253,.5)}
+.op-tc-dot.on{background:var(--blue);transform:scale(1.3);box-shadow:0 0 10px rgba(19,155,253,.7)}
+/* contact */
+.op-form{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.op-field{display:flex;flex-direction:column;gap:10px}
+.op-field.full{grid-column:1/-1}
+.op-label{font-weight:600;font-size:14px;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.op-label i{font-style:normal;color:var(--blue)}
+.op-input,.op-textarea{width:100%;background:rgba(7,12,32,.72);border:1px solid rgba(19,155,253,.28);border-radius:10px;padding:15px 18px;color:#fff;font:inherit;font-size:16px;transition:border-color .25s,box-shadow .25s}
+.op-textarea{resize:vertical;min-height:140px}
+.op-input::placeholder,.op-textarea::placeholder{color:rgba(255,255,255,.38)}
+.op-input:focus,.op-textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(19,155,253,.18)}
+.op-field.has-error .op-input,.op-field.has-error .op-textarea{border-color:var(--danger)}
+.op-error{color:var(--danger);font-size:14px}
+.op-submit{grid-column:1/-1;justify-self:center;margin-top:14px;padding:16px 58px;font-size:16px}
+.op-submit:disabled{opacity:.7;cursor:wait}
+.op-form-note{grid-column:1/-1;text-align:center;color:rgba(255,255,255,.5);font-size:14px;margin-top:6px}
+.op-sent{max-width:660px;margin:0 auto;text-align:center;padding:52px 36px;border:1px solid rgba(52,211,153,.4);border-radius:20px;background:linear-gradient(160deg,rgba(11,21,53,.8),rgba(7,12,32,.9));box-shadow:0 0 50px -12px rgba(52,211,153,.35);animation:opFadeIn .5s ease both}
+.op-sent-icon{width:66px;height:66px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;color:var(--success);border:2px solid var(--success);box-shadow:0 0 24px rgba(52,211,153,.5)}
+.op-sent h3{font-family:'Montserrat',sans-serif;font-size:27px;font-weight:700;margin-bottom:14px}
+.op-sent p{color:var(--muted);font-size:17px;line-height:1.75;margin-bottom:32px}
+.op-sent a{color:var(--blue)}
+/* footer */
+.op-footer{position:relative;padding:76px 0 0;border-top:1px solid rgba(19,155,253,.14);background:linear-gradient(180deg,rgba(7,12,32,.4),rgba(5,10,25,.9))}
+.op-footer-grid{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:clamp(32px,4vw,72px);padding-bottom:56px}
+.op-footer-h{font-family:'Montserrat',sans-serif;font-weight:700;font-size:clamp(28px,2.6vw,42px);line-height:1.3}
+.op-footer-h em{font-style:normal;color:var(--blue);text-shadow:0 0 20px rgba(19,155,253,.6)}
+.op-footer-sub{font-family:'Montserrat',sans-serif;font-weight:600;font-size:21px;margin-bottom:24px}
+.op-contact-list li{position:relative;display:flex;align-items:center;gap:15px;margin-bottom:16px;transition:transform .3s}
+.op-contact-list li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue);flex-shrink:0}
+.op-contact-list li:hover{transform:translateX(8px)}
+.op-contact-label{font-weight:600;color:var(--blue);margin-right:2px;font-size:17px}
+.op-contact-link{position:relative;color:#fff;font-size:17px;letter-spacing:.5px;transition:color .3s,text-shadow .3s}
+.op-contact-link::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:1px;background:var(--blue);transition:width .3s}
+.op-contact-link:hover{color:var(--blue);text-shadow:0 0 15px rgba(19,155,253,.5)}
+.op-contact-link:hover::after{width:100%}
+.op-contact-text{color:rgba(255,255,255,.8);font-size:17px}
+.op-footer .op-socials{gap:18px}
+.op-footer .op-social{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:rgba(19,155,253,.06)}
+.op-footer .op-social:hover{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 0 20px rgba(19,155,253,.6)}
+.op-footer-bottom{border-top:1px solid rgba(19,155,253,.12);padding:24px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:rgba(255,255,255,.6);font-size:15px}
+.op-footer-bottom a{color:rgba(255,255,255,.75);transition:color .25s}
+.op-footer-bottom a:hover{color:var(--blue)}
+/* scroll top */
+.op-scrolltop{position:fixed;right:26px;bottom:26px;z-index:60;width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(19,155,253,.45);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s,background .3s,color .3s}
+.op-scrolltop.is-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+.op-scrolltop:hover{background:#fff;color:var(--navy)}
+/* reveals + entrances */
+.op-reveal{opacity:0;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.op-reveal.up{transform:translateY(28px)}
+.op-reveal.left{transform:translateX(-28px)}
+.op-reveal.right{transform:translateX(28px)}
+.op-reveal.is-in{opacity:1;transform:none}
+@keyframes opFadeDown{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+@keyframes opFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes opFadeLeft{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes opFadeRight{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+/* ---------- responsive ---------- */
+@media (max-width:1200px){
+.op-process-inner{padding:60px 26px}
+.op-step-title{font-size:22px}
+.op-step-text{max-width:260px;font-size:16px}
+.op-pillar-row{grid-template-columns:84px 1fr auto;padding-block:30px}
+}
+@media (max-width:1100px){.op-tc{--dx1:330px;--dx2:520px}}
+@media (max-width:1024px){
+.op-nav,.op-underline{display:none}
+.op-burger{display:inline-flex}
+.op-socials{margin-left:auto}
+.op-hero-grid{grid-template-columns:1fr}
+.op-tilt{margin-inline:auto;height:340px;max-width:560px}
+.op-services-grid{grid-template-columns:1fr 1fr}
+.op-skills-grid,.op-story-grid,.op-resume-grid{grid-template-columns:1fr}
+.op-story-cards{grid-template-rows:none}
+.op-exp-cards{grid-template-rows:none}
+.op-story-grid .op-shot,.op-resume-grid .op-shot{min-height:320px;aspect-ratio:16/10}
+.op-project-row{grid-template-columns:1fr;gap:28px}
+.op-project-row.flip .op-project-media-col{order:1}
+.op-project-row.flip .op-project-info{order:2}
+.op-project-num{top:-20px;left:6px}
+.op-project-row.flip .op-project-num{right:auto;left:6px}
+.op-project-desc{max-width:none}
+.op-pillar-row{grid-template-columns:72px 1fr;grid-template-rows:auto auto;row-gap:20px}
+.op-pillar-icon{width:64px;height:64px}
+.op-pillar-cta{grid-column:2;justify-self:start}
+.op-footer-grid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+.op-tl-spine{left:14px}
+.op-tl-item{grid-template-columns:1fr}
+.op-tl-item::after{left:14px}
+.op-tl-item:nth-child(odd) .op-tl-card,.op-tl-item:nth-child(even) .op-tl-card{grid-column:1;justify-self:stretch;width:auto;margin:0 0 0 44px;padding:36px 26px 30px;transform:translateX(40px)}
+.op-tl-item.card-on .op-tl-card{transform:translateX(0)}
+.op-tl-title{font-size:22px}
+}
+@media (max-width:768px){
+.op{--section-gap:56px}
+.op-frame,.op-frame-svg{left:12px;right:12px}
+.op-frame-svg{width:calc(100% - 24px)}
+.op-sparks span:nth-child(n+11){display:none}
+.op-process-inner{grid-template-columns:1fr;gap:52px;padding:52px 22px}
+.op-process-inner::after{top:70px;left:50%;width:1px;height:75%;transform:translateX(-50%);background:linear-gradient(180deg,transparent,rgba(19,155,253,.4),transparent)}
+.op-step-n{width:42px;height:42px;margin-bottom:22px}
+.op-form{grid-template-columns:1fr}
+.op-logo img{height:46px}
+.op-footer-bottom{justify-content:center;text-align:center}
+.op-subhead{margin-top:64px}
+.op-pillar-row{grid-template-columns:1fr;text-align:center;justify-items:center;padding-block:32px}
+.op-pillar-cta{grid-column:1;justify-self:center}
+.op-pillar-text{max-width:none}
+}
+@media (max-width:760px){
+.op-tc{--dx1:52vw;--dx2:80vw}
+.op-tc-stage{height:430px}
+.op-tc-card{padding:40px 28px 34px;height:364px}
+.op-tc-card[data-pos="-2"],.op-tc-card[data-pos="2"]{opacity:0;pointer-events:none}
+.op-tc-avatar{flex-basis:76px;width:76px;height:76px;font-size:25px}
+.op-tc-name{font-size:23px}
+.op-tc-role{font-size:15px}
+.op-tc-text{font-size:17px;line-height:1.6;margin-top:20px}
+.op-tc-q.open{left:14px;top:132px}
+.op-tc-q.close{right:16px;bottom:18px}
+.op-tc-arrow{width:36px}
+.op-tc-arrow svg{width:20px;height:40px}
+}
+@media (max-width:560px){.op-services-grid,.op-stats-grid{grid-template-columns:1fr}.op-socials{gap:14px}}
+@media (max-width:420px){.op-cube-stage{width:190px;height:190px}.op-sticker{width:46px;height:46px;margin:-23px 0 0 -23px}.op-sticker.logo{font-size:17px}}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.op-aurora::before,.op-aurora::after,.op-frame-svg rect,.op-sparks span,.op-process::before,.op-step-n,.op-cube-hint svg{animation:none}
+.op-orbit-ring,.op-orbit-badge{animation:none}
+.op-reveal,.op-hello,.op-title,.op-rotator,.op-lead,.op-cta,.op-tilt{animation:none;opacity:1;transform:none;transition:none}
+.op-word.in{animation:none;opacity:1}
+.op-word.out{animation:none;opacity:0}
+.op-cube-hint,.op-cube-dots{display:none}
+.op-tc-card,.op-tc-avatar,.op-tc-arrow,.op-tc-dot{transition:none}
+.op-tl-card,.op-tl-icon,.op-tl-item::after,.op-tl-title,.op-tl-spine-fill{transition:none}
+.op-tl-card{opacity:1;transform:none!important}
+.op-tl-icon{transform:translate(-50%,-50%) scale(1)!important}
+.op-tl-item::after{transform:translate(-50%,-50%) scale(1)!important}
+.op-tl-spine-fill{transform:scaleY(1)!important}
+.op-pillar-row,.op-pillar-icon,.op-btn,.op-project-row{transition:none}
+}
+/* ---------- consistent vertical spacing across content ----------
+   One predictable rhythm for text, headings and actions. */
+.op-hero-grid > div:first-child,
+.op-glow-content,
+.op-project-info,
+.op-pillar-body,
+.op-tl-card,
+.op-tc-card,
+.op-sent,
+.op-footer-grid > .op-reveal {
+display: flex;
+flex-direction: column;
+gap: clamp(16px, 1.5vw, 22px);
+}
+.op-hero-grid > div:first-child {
+align-items: flex-start;
+}
+.op-hero-grid > div:first-child > *,
+.op-glow-content > *,
+.op-project-info > *,
+.op-pillar-body > *,
+.op-tl-card > :not(.op-tl-icon),
+.op-tc-card > :not(.op-tc-q),
+.op-sent > *,
+.op-footer-grid > .op-reveal > * {
+margin-block: 0 !important;
+}
+.op-container > .op-reveal + .op-reveal {
+margin-top: clamp(14px, 1.4vw, 20px);
+}
+.op-container > .op-reveal :is(.op-kicker, .op-h2, .op-section-lead) {
+margin-block: 0 !important;
+}
+.op-container > .op-reveal:has(.op-section-lead) {
+margin-bottom: clamp(28px, 3vw, 42px);
+}
+.op-form {
+row-gap: clamp(20px, 2vw, 26px);
+}
+.op-submit {
+margin-top: 4px;
+}
+@media (max-width: 768px) {
+.op-hero-grid > div:first-child,
+.op-glow-content,
+.op-project-info,
+.op-pillar-body,
+.op-tl-card,
+.op-tc-card,
+.op-sent,
+.op-footer-grid > .op-reveal {
+gap: 15px;
+}
+.op-container > .op-reveal + .op-reveal {
+margin-top: 14px;
+}
+}
+`;
+/* ------------------------------ data ------------------------------ */
+const NAV = [
+  { id: "Home", label: "Home" },
+  { id: "Services", label: "Services" },
+  { id: "About", label: "About" },
+  { id: "Resume", label: "Resume" },
+  { id: "Portfolio", label: "Portfolio" },
+  { id: "Contact", label: "Contact" },
+];
+const BRAND = {
+  facebook: { viewBox: "0 0 320 512", d: "M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z" },
+  whatsapp: { viewBox: "0 0 448 512", d: "M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" },
+  youtube: { viewBox: "0 0 576 512", d: "M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z" },
+  tiktok: { viewBox: "0 0 448 512", d: "M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z" },
+};
+const HEADER_SOCIALS = [
+  { name: "facebook", label: "Facebook", href: "#" },
+  { name: "whatsapp", label: "WhatsApp", href: "https://wa.me/03156893475" },
+  { name: "youtube", label: "YouTube", href: "https://www.youtube.com/@WB_Editz77" },
+];
+const FOOTER_SOCIALS = [
+  { name: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@shadow_monarch_77" },
+  { name: "whatsapp", label: "WhatsApp", href: "https://wa.me/03156893475" },
+  { name: "youtube", label: "YouTube", href: "https://www.youtube.com/@WB_Editz77" },
+];
+const SERVICES = [
+  { icon: "bulb", title: "Marketing", stat: "120 Projects" },
+  { icon: "star", title: "UI/UX Design", stat: "241 Projects" },
+  { icon: "check", title: "Web Re-Design", stat: "331 Projects" },
+  { icon: "desktop", title: "Web Designs", stat: "120 Projects" },
+];
+const STATS = [
+  { title: "25 Years of Experience", text: "Business consulting consultants provide expert advice and guidance to help businesses improve their performance and efficiency." },
+  { title: "1,000+ Our Satisfied Clients", text: "Through team effort and group work, we have been able to satisfy a large number of our clients across the globe." },
+];
+const SKILLS_DESIGN = [["Photoshop", 100], ["Figma", 95], ["Adobe XD", 80], ["Adobe Illustrator", 85]];
+const SKILLS_DEV = [["HTML", 100], ["CSS", 95], ["JavaScript", 80], ["WordPress", 85]];
+const STORY = [
+  { n: "01.", title: "A Portfolio of Creativity", text: "Business consulting consultants provide expert advice and guidance to help businesses improve their performance and efficiency." },
+  { n: "02.", title: "My Portfolio of Innovation", text: "My work is driven by the belief that thoughtful design and strategic planning can empower brands and transform businesses." },
+  { n: "03.", title: "A Showcase of My Projects", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in responsive web design and development." },
+];
+const EXPERIENCE = [
+  { role: "UI/UX Designer", company: "Soft Tech", years: "2 Years", text: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur, crafting interfaces people love." },
+  { role: "Web Developer", company: "ModernTech", years: "3 Years", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in modern, performant web development." },
+];
+const TIMELINE = [
+  { icon: "desktop", date: "2021 – Present", title: "WordPress Development", text: "5+ years building fast, secure WordPress sites — custom themes, Elementor builds, and WooCommerce stores tuned for speed, stability, and SEO." },
+  { icon: "pen", date: "2021 – Present", title: "UI/UX & Visual Design", text: "Designing pixel-perfect interfaces in Figma, Photoshop, and Adobe XD — turning rough ideas into clean, conversion-focused layouts." },
+  { icon: "refresh", date: "2022 – Present", title: "Website Re-Design & Optimization", text: "Rebuilding outdated websites into modern experiences — improving Core Web Vitals, accessibility, and search rankings without losing brand identity." },
+  { icon: "shield", date: "2022 – Present", title: "Maintenance & Security", text: "Ongoing care plans with malware removal, hardened hosting setups, automated backups, and uptime monitoring — keeping every site safe around the clock." },
+  { icon: "code", date: "2023 – Present", title: "Frontend Engineering", text: "Crafting interactive frontends with HTML, CSS, JavaScript, and React / Next.js — smooth motion, responsive layouts, and clean, reusable code." },
+  { icon: "chart", date: "2023 – Present", title: "SEO & Content Strategy", text: "Pairing technical SEO with content writing that ranks — schema, site architecture, and copy that turns visitors into loyal clients." },
+];
+const TESTIMONIALS = [
+  { initials: "AK", name: "Ahmed K.", role: "Startup Founder", text: "Omar rebuilt our website from scratch and the difference was night and day — faster, cleaner, and enquiries doubled within a month." },
+  { initials: "SR", name: "Sarah R.", role: "Marketing Director", text: "Every requirement was met, and his suggestions genuinely improved our campaign landing pages. A rare mix of designer and developer." },
+  { initials: "HM", name: "Hassan M.", role: "E-Commerce Owner", text: "Our store went down with malware and Omar restored it the same day, then hardened everything. Zero issues since. Highly recommended." },
+  { initials: "LT", name: "Linda T.", role: "Product Manager", text: "Working with Omar was seamless. The launch was fast, stable, and exceeded expectations — communication was clear at every step." },
+  { initials: "US", name: "Usman S.", role: "Agency Partner", text: "We hand him our toughest Elementor builds. Pixel-perfect output, buttery-smooth animations, and always delivered on time." },
+  { initials: "EM", name: "Emily C.", role: "Content Strategist", text: "He turned our Figma mocks into a living, breathing site — accessible, responsive, and exactly on brand. A true collaborator." },
+];
+const PROJECTS = [
+  {
+    img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-1.jpg",
+    tag: "Development Coaches",
+    title: "Digital Transformation Advisors",
+    desc: "A complete brand-to-web transformation for a consulting firm — strategy-led design, lightning-fast WordPress build, and a booking flow that turned visitors into clients.",
+  },
+  {
+    img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-2.jpg",
+    tag: "Web Design",
+    title: "A Curated Selection of Signature Work",
+    desc: "A showcase platform built around the work itself — immersive imagery, editorial typography, and a responsive grid that keeps every project looking its best on any screen.",
+  },
+  {
+    img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-3.jpg",
+    tag: "Development Web",
+    title: "Thoughtful Design, Engineered to Perform",
+    desc: "My work is driven by the belief that thoughtful design and clean engineering belong together — this build ships sub-second loads with pixel-perfect fidelity to the mockups.",
+  },
+  {
+    img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-4.jpg",
+    tag: "UI/UX Design",
+    title: "Interfaces Built Around Real People",
+    desc: "From startups to established companies, I have had the privilege of bringing diverse visions to life — research-driven UX, accessible components, and interfaces users actually enjoy.",
+  },
+];
+const PILLARS = [
+  { icon: "layers", title: "UI / Visual Design", text: "My work is driven by the belief that thoughtful design and strategic planning can empower brands — strategic planning can empower brands." },
+  { icon: "badge", title: "Web Design", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in responsive web design." },
+  { icon: "pen", title: "Motion Design", text: "Each project here showcases my commitment to excellence and adaptability, tailored to meet each client's unique needs." },
+];
+const PROCESS = [
+  { n: "01", title: "Discovery Call", text: "We discuss your practice, patients, and goals to build a solid foundation." },
+  { n: "02", title: "Design & Build", text: "I engineer a high-performance website that mirrors your professional expertise." },
+  { n: "03", title: "Launch & Optimize", text: "Your site goes live with ongoing optimization to ensure peak performance." },
+];
+/* v2: six tools orbiting the cube — evenly spaced every 60°, like the reference ring */
+const ORBIT_TOOLS = [
+  { label: "WordPress", angle: -90, glyph: "wordpress" },
+  { label: "Elementor", angle: -30, glyph: "elementor" },
+  { label: "Figma", angle: 30, glyph: "figma" },
+  { label: "React", angle: 90, glyph: "react" },
+  { label: "JavaScript", angle: 150, text: "JS" },
+  { label: "CSS3", angle: 210, text: "CSS" },
+];
+const CONTACT_INFO = [
+  { label: "Email", value: "un5280528@gmail.com", href: "mailto:un5280528@gmail.com" },
+  { label: "Phone", value: "0300-0000000", href: "tel:03000000000" },
+  { label: "Address", value: "Bhutta Colony, Multan" },
+];
+const HERO_WORDS = ["Content Writer", "Developer", "Designer"];
+const HERO_LEAD = "A personal portfolio is a collection of your work, achievements, and skills that highlights your abilities and professional growth. It serves as";
+/* ------------------------------ icons ------------------------------ */
+function Brand({ name, size = 18 }) {
+  const b = BRAND[name];
+  return (
+    <svg width={size} height={size} viewBox={b.viewBox} fill="currentColor" aria-hidden="true">
+      <path d={b.d} />
+    </svg>
+  );
+}
+function Icon({ name, size = 24 }) {
+  const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" };
+  const paths = {
+    bulb: (<><path {...s} d="M9 18h6M10 21h4" /><path {...s} d="M12 3a6 6 0 0 0-4 10.4c.8.7 1.3 1.6 1.5 2.6h5c.2-1 .7-1.9 1.5-2.6A6 6 0 0 0 12 3Z" /></>),
+    star: <path {...s} d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z" />,
+    check: (<><circle {...s} cx="12" cy="12" r="9" /><path {...s} d="M8.5 12.2l2.4 2.4 4.6-4.8" /></>),
+    desktop: (<><rect {...s} x="3" y="4" width="18" height="12" rx="2" /><path {...s} d="M8 20h8M12 16v4" /></>),
+    layers: (<><path {...s} d="M12 3l9 5-9 5-9-5 9-5Z" /><path {...s} d="M3 13l9 5 9-5" /></>),
+    badge: (<><rect {...s} x="5" y="4" width="14" height="17" rx="2" /><path {...s} d="M9 2h6v4H9z" /><path {...s} d="M9 13l2 2 4-4" /></>),
+    pen: (<><path {...s} d="M13 5l6 6-9 9H4v-6l9-9Z" /><path {...s} d="M11 7l6 6" /></>),
+    refresh: (<><path {...s} d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3" /><path {...s} d="M4 4v4h4M20 20v-4h-4" /></>),
+    shield: (<><path {...s} d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" /><path {...s} d="M9 12l2 2 4-4" /></>),
+    code: <path {...s} d="M8 6l-6 6 6 6M16 6l6 6-6 6" />,
+    chart: <path {...s} d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
+    up: <path {...s} d="M12 19V5M5 12l7-7 7 7" strokeWidth="2.2" />,
+    send: <path {...s} d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7Z" />,
+    ok: <path {...s} d="M5 13l4 4L19 7" strokeWidth="2.4" />,
+    arrow: <path {...s} d="M5 12h14M13 6l6 6-6 6" strokeWidth="2" />,
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      {paths[name]}
+    </svg>
+  );
+}
+/* v2: self-contained glyphs for the orbit chips (no external images) */
+function ToolGlyph({ name }) {
+  if (name === "elementor") {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="4.5" y="4" width="3.2" height="16" rx="0.6" />
+        <rect x="11" y="4" width="8.5" height="3.2" rx="0.6" />
+        <rect x="11" y="10.4" width="8.5" height="3.2" rx="0.6" />
+        <rect x="11" y="16.8" width="8.5" height="3.2" rx="0.6" />
+      </svg>
+    );
+  }
+  if (name === "figma") {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2H8.5a3.5 3.5 0 0 0 0 7H12V2Z" />
+        <path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2Z" />
+        <path d="M12 9H8.5a3.5 3.5 0 0 0 0 7H12V9Z" />
+        <circle cx="15.5" cy="12.5" r="3.5" />
+        <path d="M12 16H8.5a3.5 3.5 0 1 0 3.5 3.5V16Z" />
+      </svg>
+    );
+  }
+  if (name === "react") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+        <circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />
+        <ellipse cx="12" cy="12" rx="9.6" ry="3.7" />
+        <ellipse cx="12" cy="12" rx="9.6" ry="3.7" transform="rotate(60 12 12)" />
+        <ellipse cx="12" cy="12" rx="9.6" ry="3.7" transform="rotate(120 12 12)" />
+      </svg>
+    );
+  }
+  return <b>W</b>;
+}
+/* --------------------------- primitives --------------------------- */
+function Reveal({ children, className = "", from = "up", delay = 0 }) {
+  const ref = useRef(null);
+  const [vis, setVis] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVis(true); io.disconnect(); } },
+      { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`op-reveal ${from} ${vis ? "is-in" : ""} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+      {children}
+    </div>
+  );
+}
+function GlowCard({ children, className = "" }) {
+  const wrap = useRef(null);
+  const cursor = useRef(null);
+  const border = useRef(null);
+  const pending = useRef(null);
+  const raf = useRef(null);
+  const shown = useRef({ c: false, b: false });
+  const flush = () => {
+    raf.current = null;
+    const p = pending.current;
+    const w = wrap.current, c = cursor.current, b = border.current;
+    if (!p || !w || !c || !b) return;
+    const { x, y, bw, bh } = p;
+    c.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+    if (!shown.current.c) { c.style.opacity = "1"; shown.current.c = true; }
+    const dT = y, dR = bw - x, dB = bh - y, dL = x;
+    const m = Math.min(dT, dR, dB, dL);
+    if (m < 100) {
+      let bx = x, by = y;
+      if (m === dT) by = 0; else if (m === dR) bx = bw; else if (m === dB) by = bh; else bx = 0;
+      b.style.transform = `translate3d(${bx}px,${by}px,0) translate(-50%,-50%)`;
+      if (!shown.current.b) { b.style.opacity = "1"; shown.current.b = true; }
+    } else if (shown.current.b) { b.style.opacity = "0"; shown.current.b = false; }
+  };
+  const onMove = (e) => {
+    const w = wrap.current;
+    if (!w) return;
+    const r = w.getBoundingClientRect();
+    pending.current = { x: e.clientX - r.left, y: e.clientY - r.top, bw: r.width, bh: r.height };
+    if (raf.current == null) raf.current = requestAnimationFrame(flush);
+  };
+  const onLeave = () => {
+    pending.current = null;
+    if (cursor.current) cursor.current.style.opacity = "0";
+    if (border.current) border.current.style.opacity = "0";
+    shown.current = { c: false, b: false };
+  };
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+  return (
+    <div ref={wrap} className={`op-glow ${className}`} onMouseMove={onMove} onMouseLeave={onLeave}>
+      <div className="op-glow-borderbox"><div ref={border} className="op-glow-border" /></div>
+      <div className="op-glow-card">
+        <div ref={cursor} className="op-glow-cursor" />
+        <div className="op-glow-content">{children}</div>
+      </div>
+    </div>
+  );
+}
+function Shot({ src, alt, label, className = "" }) {
+  const [ok, setOk] = useState(true);
+  return (
+    <div className={`op-shot ${className}`}>
+      {ok ? (
+        <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setOk(false)} />
+      ) : (
+        <div className="op-shot-fallback"><div><b>WB</b><span>{label}</span></div></div>
+      )}
+    </div>
+  );
+}
+function SkillBar({ name, value, delay = 0 }) {
+  const ref = useRef(null);
+  const fillRef = useRef(null);
+  const pctRef = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = null;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        if (fillRef.current) {
+          fillRef.current.style.transitionDelay = delay + "ms";
+          fillRef.current.style.width = value + "%";
+        }
+        const t0 = performance.now(), dur = 1200;
+        const tick = (t) => {
+          const k = Math.min(1, (t - t0) / dur);
+          if (pctRef.current) pctRef.current.textContent = Math.round((1 - Math.pow(1 - k, 3)) * value) + "%";
+          if (k < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => { io.disconnect(); if (raf) cancelAnimationFrame(raf); };
+  }, [value, delay]);
+  return (
+    <div ref={ref} className="op-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-label={`${name}: ${value}%`}>
+      <div className="op-bar-head"><span className="op-bar-name">{name}</span><span className="op-bar-pct" ref={pctRef}>0%</span></div>
+      <div className="op-bar-track"><div className="op-bar-fill" ref={fillRef} /></div>
+    </div>
+  );
+}
+/* ------------------------------ header ------------------------------ */
+function Header() {
+  const [active, setActive] = useState("Home");
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const navRef = useRef(null);
+  const underRef = useRef(null);
+  const innerRef = useRef(null);
+  const activeRef = useRef("Home");
+  const apiRef = useRef(null);
+  useEffect(() => {
+    let tops = [];
+    let docH = 0;
+    let raf = null;
+    let timer = null;
+    const measure = () => {
+      tops = NAV.map(({ id }) => {
+        const el = document.getElementById(id);
+        return { id, top: el ? el.getBoundingClientRect().top + window.scrollY : Infinity };
+      });
+      docH = document.documentElement.scrollHeight;
+    };
+    const update = () => {
+      raf = null;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const probe = y + 150;
+      let cur = "Home";
+      for (const t of tops) if (t.top <= probe) cur = t.id;
+      if (y + window.innerHeight >= docH - 4) cur = "Contact";
+      setActive((p) => (p === cur ? p : cur));
+    };
+    const onScroll = () => { if (raf == null) raf = requestAnimationFrame(update); };
+    const onResize = () => { clearTimeout(timer); timer = setTimeout(() => { measure(); onScroll(); }, 150); };
+    measure(); update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    window.addEventListener("load", onResize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
+    const late = setTimeout(onResize, 900);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("load", onResize);
+      clearTimeout(timer); clearTimeout(late);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  /* spring-physics underline */
+  useEffect(() => {
+    const nav = navRef.current, under = underRef.current, inner = innerRef.current;
+    if (!nav || !under || !inner) return;
+    const links = Array.from(nav.querySelectorAll("a[data-nav]"));
+    let x = 0, vx = 0, tx = 0, w = 0, vw = 0, tw = 0, raf = null, timer = null, disposed = false;
+    const K = 0.12, D = 0.72, KW = 0.16, DW = 0.78, REST = 0.05;
+    const apply = () => {
+      under.style.transform = `translateX(${x}px)`;
+      inner.style.width = Math.max(0, w) + "px";
+    };
+    const step = () => {
+      const fx = (tx - x) * K; vx = (vx + fx) * D; x += vx;
+      const fw = (tw - w) * KW; vw = (vw + fw) * DW; w += vw;
+      apply();
+      const settled = Math.abs(tx - x) < REST && Math.abs(vx) < REST && Math.abs(tw - w) < REST && Math.abs(vw) < REST;
+      if (!settled) raf = requestAnimationFrame(step);
+      else { x = tx; w = tw; apply(); raf = null; }
+    };
+    const measure = (el) => {
+      const r = el.getBoundingClientRect(), p = nav.getBoundingClientRect();
+      return [r.left - p.left, r.width];
+    };
+    const move = (el) => { if (!el) return; const [a, b] = measure(el); tx = a; tw = b; if (raf == null) raf = requestAnimationFrame(step); };
+    const snap = (el) => { if (!el) return; const [a, b] = measure(el); x = tx = a; w = tw = b; vx = vw = 0; apply(); };
+    const activeEl = () => nav.querySelector(`a[data-nav="${activeRef.current}"]`) || links[0];
+    apiRef.current = { move: () => move(activeEl()) };
+    const enters = links.map((l) => { const h = () => move(l); l.addEventListener("mouseenter", h); return [l, h]; });
+    const onLeave = () => move(activeEl());
+    nav.addEventListener("mouseleave", onLeave);
+    const onResize = () => { clearTimeout(timer); timer = setTimeout(() => snap(activeEl()), 100); };
+    window.addEventListener("resize", onResize);
+    snap(activeEl());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!disposed) snap(activeEl()); });
+    return () => {
+      disposed = true;
+      if (raf) cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      enters.forEach(([l, h]) => l.removeEventListener("mouseenter", h));
+      nav.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("resize", onResize);
+      apiRef.current = null;
+    };
+  }, []);
+  useEffect(() => { activeRef.current = active; apiRef.current && apiRef.current.move(); }, [active]);
+  return (
+    <header className={`op-header ${scrolled ? "is-scrolled" : ""}`}>
+      <div className="op-container op-header-inner">
+        <a className="op-logo" href="#Home" aria-label="Omar — home">
+          <img src="/logo.png" alt="WB logo" width={1202} height={831} />
+        </a>
+        <nav className="op-nav" ref={navRef} aria-label="Primary">
+          <ul className="op-nav-list">
+            {NAV.map((n) => (
+              <li key={n.id}>
+                <a
+                  href={`#${n.id}`}
+                  data-nav={n.id}
+                  className={`op-nav-link ${active === n.id ? "is-active" : ""}`}
+                  aria-current={active === n.id ? "true" : undefined}
+                >
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="op-underline" ref={underRef} aria-hidden="true"><span ref={innerRef} /></div>
+        </nav>
+        <div className="op-socials">
+          {HEADER_SOCIALS.map((s) => (
+            <a key={s.name} className="op-social" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
+              <Brand name={s.name} />
+            </a>
+          ))}
+        </div>
+        <button
+          className={`op-burger ${open ? "is-open" : ""}`}
+          aria-label="Menu toggle"
+          aria-expanded={open}
+          aria-controls="op-mobile-menu"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span /><span /><span />
+        </button>
+      </div>
+      {open && (
+        <nav id="op-mobile-menu" className="op-mobile" aria-label="Mobile">
+          {NAV.map((n) => (
+            <a key={n.id} href={`#${n.id}`} className={active === n.id ? "is-active" : ""} onClick={() => setOpen(false)}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
+/* ------------------------------- hero ------------------------------- */
+function RotatingWords() {
+  const [state, setState] = useState({ i: 0, prev: -1 });
+  useEffect(() => {
+    const id = setInterval(
+      () => setState((s) => ({ i: (s.i + 1) % HERO_WORDS.length, prev: s.i })),
+      2500
+    );
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <h3 className="op-rotator">
+      <span>A</span>
+      <span className="op-words">
+        {HERO_WORDS.map((word, idx) => (
+          <span
+            key={`${idx}-${state.i}`}
+            className={`op-word ${idx === state.i ? "in" : idx === state.prev ? "out" : ""}`}
+          >
+            {word}
+          </span>
+        ))}
+      </span>
+    </h3>
+  );
+}
+function TiltCard() {
+  const card = useRef(null);
+  const tile = useRef(null);
+  const pending = useRef(null);
+  const raf = useRef(null);
+  const flush = () => {
+    raf.current = null;
+    const t = tile.current, p = pending.current;
+    if (!t || !p) return;
+    t.style.transform = `rotateX(${p.rx}deg) rotateY(${p.ry}deg)`;
+  };
+  const onMove = (e) => {
+    const c = card.current;
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    pending.current = { rx: (-py * 28).toFixed(2), ry: (px * 28).toFixed(2) };
+    if (raf.current == null) raf.current = requestAnimationFrame(flush);
+  };
+  const onLeave = () => {
+    pending.current = null;
+    if (tile.current) tile.current.style.transform = "rotateX(0deg) rotateY(0deg)";
+  };
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+  return (
+    <div ref={card} className="op-tilt" onMouseMove={onMove} onMouseLeave={onLeave}>
+      <div ref={tile} className="op-tile"><span className="op-tile-text">WB</span></div>
+    </div>
+  );
+}
+function Hero() {
+  return (
+    <section id="Home" className="op-hero">
+      <video className="op-video" src="/banner.mp4" autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />
+      <div className="op-hero-overlay" aria-hidden="true" />
+      <div className="op-container op-hero-grid">
+        <div>
+          <p className="op-hello">Hello</p>
+          <h1 className="op-title">{"I'M OMAR"}</h1>
+          <RotatingWords />
+          <p className="op-lead">{HERO_LEAD}</p>
+          <a className="op-cta" href="#About">Read More</a>
+        </div>
+        <TiltCard />
+      </div>
+    </section>
+  );
+}
+/* ============================================================
+RUBIK CUBE — engine (unchanged) + v2 orbit ring behind it
+============================================================ */
+const rot90 = (v, axis, dir) => {
+  const [x, y, z] = v;
+  if (axis === "x") return dir > 0 ? [x, -z, y] : [x, z, -y];
+  if (axis === "y") return dir > 0 ? [z, y, -x] : [-z, y, x];
+  return dir > 0 ? [-y, x, z] : [y, -x, z];
+};
+const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function rotAxis(v, axis, ang) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const [x, y, z] = v;
+  if (axis === "x") return [x, y * c - z * s, y * s + z * c];
+  if (axis === "y") return [x * c + z * s, y, -x * s + z * c];
+  return [x * c - y * s, x * s + y * c, z];
+}
+function turnState(state, move, S) {
+  return state.map((s) => {
+    const coord = move.axis === "x" ? s.center[0] : move.axis === "y" ? s.center[1] : s.center[2];
+    if (Math.round(coord / S) !== move.layer) return s;
+    return {
+      center: rot90(s.center, move.axis, move.dir),
+      normal: rot90(s.normal, move.axis, move.dir),
+      right: rot90(s.right, move.axis, move.dir),
+      up: rot90(s.up, move.axis, move.dir),
+    };
+  });
+}
+function buildStickers() {
+  const S = 90, G = 60, V = [-1, 0, 1];
+  const faceColor = { F: "blue", R: "white", U: "navy", B: "navy", L: "blue", D: "white" };
+  const out = [];
+  for (const face of ["F", "B", "R", "L", "U", "D"]) {
+    for (const row of V) for (const col of V) {
+      let center, normal, right, up;
+      if (face === "F") { center = [col * G, -row * G, S]; normal = [0, 0, 1]; right = [1, 0, 0]; up = [0, 1, 0]; }
+      else if (face === "B") { center = [-col * G, -row * G, -S]; normal = [0, 0, -1]; right = [-1, 0, 0]; up = [0, 1, 0]; }
+      else if (face === "R") { center = [S, -row * G, -col * G]; normal = [1, 0, 0]; right = [0, 0, -1]; up = [0, 1, 0]; }
+      else if (face === "L") { center = [-S, -row * G, col * G]; normal = [-1, 0, 0]; right = [0, 0, 1]; up = [0, 1, 0]; }
+      else if (face === "U") { center = [col * G, S, row * G]; normal = [0, 1, 0]; right = [1, 0, 0]; up = [0, 0, -1]; }
+      else { center = [col * G, -S, -row * G]; normal = [0, -1, 0]; right = [1, 0, 0]; up = [0, 0, 1]; }
+      out.push({ center, normal, right, up, color: faceColor[face], logo: face === "F" && row === 0 && col === 0 });
+    }
+  }
+  return out;
+}
+function CubeSection() {
+  const stickers = useMemo(buildStickers, []);
+  const elsRef = useRef([]);
+  const wrapRef = useRef(null);
+  const stickyRef = useRef(null);
+  const stageRef = useRef(null);
+  const hintRef = useRef(null);
+  const dotsRef = useRef(null);
+  const solvedRef = useRef(null);
+  const shadowRef = useRef(null);
+  useEffect(() => {
+    const wrap = wrapRef.current, sticky = stickyRef.current, stage = stageRef.current;
+    const hint = hintRef.current, dotsWrap = dotsRef.current, solvedEl = solvedRef.current, shadow = shadowRef.current;
+    if (!wrap || !sticky || !stage || !hint || !dotsWrap || !solvedEl) return;
+    const els = elsRef.current;
+    const dots = Array.from(dotsWrap.children);
+    const S = 90;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const LIGHT = norm([0.4, 0.7, 0.75]);
+    const clone = () => stickers.map((s) => ({ center: [...s.center], normal: [...s.normal], right: [...s.right], up: [...s.up] }));
+    const scramble = [
+      { axis: "x", layer: 1, dir: 1 },
+      { axis: "y", layer: 1, dir: 1 },
+      { axis: "z", layer: 1, dir: -1 },
+      { axis: "x", layer: -1, dir: -1 },
+      { axis: "y", layer: -1, dir: -1 },
+    ];
+    let sc = clone();
+    for (const m of scramble) sc = turnState(sc, m, S);
+    const solve = [...scramble].reverse().map((m) => ({ axis: m.axis, layer: m.layer, dir: -m.dir }));
+    const states = [sc];
+    for (const m of solve) states.push(turnState(states[states.length - 1], m, S));
+    const layerSets = solve.map((m, mi) => {
+      const from = states[mi];
+      const idx = [];
+      for (let i = 0; i < from.length; i++) {
+        const c = from[i].center;
+        const coord = m.axis === "x" ? c[0] : m.axis === "y" ? c[1] : c[2];
+        if (Math.round(coord / S) === m.layer) idx.push(i);
+      }
+      return idx;
+    });
+    const lastT = new Array(stickers.length).fill("");
+    const lastB = new Array(stickers.length).fill("");
+    const writeSticker = (i, center, normal, right, up) => {
+      const el = els[i];
+      if (!el) return;
+      const t = `matrix3d(${right[0].toFixed(4)},${right[1].toFixed(4)},${right[2].toFixed(4)},0,${up[0].toFixed(4)},${up[1].toFixed(4)},${up[2].toFixed(4)},0,${normal[0].toFixed(4)},${normal[1].toFixed(4)},${normal[2].toFixed(4)},0,${center[0].toFixed(2)},${center[1].toFixed(2)},${center[2].toFixed(2)},1)`;
+      if (t !== lastT[i]) { el.style.transform = t; lastT[i] = t; }
+      const lit = normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2];
+      const b = String(Math.round((0.62 + Math.max(0, lit) * 0.5) * 20) / 20);
+      if (b !== lastB[i]) { el.style.filter = `brightness(${b})`; lastB[i] = b; }
+    };
+    let lastP = -1, lastMove = -1, lastStage = "", lastPin = "", lastHint = "", lastDotsVis = "", lastSolved = false;
+    const render = (p, force) => {
+      if (!force && Math.abs(p - lastP) < 0.0004) return;
+      lastP = p;
+      const raw = p * 5;
+      const mi = Math.max(0, Math.min(4, Math.floor(raw)));
+      const local = Math.max(0, Math.min(1, raw - mi));
+      const eased = easeInOutCubic(local);
+      const move = solve[mi];
+      const ang = eased * (Math.PI / 2) * move.dir;
+      const from = states[mi];
+      if (force || mi !== lastMove) {
+        const settled = states[mi];
+        for (let i = 0; i < stickers.length; i++) {
+          const s = settled[i];
+          writeSticker(i, s.center, s.normal, s.right, s.up);
+        }
+        lastMove = mi;
+      }
+      for (const i of layerSets[mi]) {
+        const s = from[i];
+        writeSticker(
+          i,
+          rotAxis(s.center, move.axis, ang),
+          rotAxis(s.normal, move.axis, ang),
+          rotAxis(s.right, move.axis, ang),
+          rotAxis(s.up, move.axis, ang)
+        );
+      }
+      const st = `rotateX(${(-24 + p * 6).toFixed(2)}deg) rotateY(${(-34 + p * 18).toFixed(2)}deg) scale(${(1 + Math.sin(p * Math.PI) * 0.045).toFixed(4)})`;
+      if (st !== lastStage) { stage.style.transform = st; lastStage = st; }
+      if (!reduce) {
+        const ho = String(Math.max(0, 1 - p * 10).toFixed(2));
+        if (ho !== lastHint) { hint.style.opacity = ho; lastHint = ho; }
+        const vis = p > 0.01 && p < 0.985 ? "1" : "0";
+        if (vis !== lastDotsVis) { dotsWrap.classList.toggle("visible", vis === "1"); lastDotsVis = vis; }
+        dots.forEach((d, i) => {
+          d.classList.toggle("done", raw >= i + 1);
+          d.classList.toggle("current", raw >= i && raw < i + 1);
+        });
+        const isSolved = p > 0.985;
+        if (isSolved !== lastSolved) {
+          solvedEl.classList.toggle("on", isSolved);
+          if (shadow) shadow.style.opacity = isSolved ? "1.6" : "1";
+          lastSolved = isSolved;
+        }
+      }
+    };
+    const pin = (rect) => {
+      const maxTop = Math.max(0, wrap.offsetHeight - window.innerHeight);
+      let mode, top;
+      if (rect.top > 0) { mode = "absolute"; top = "0px"; }
+      else if (rect.bottom < window.innerHeight) { mode = "absolute"; top = maxTop + "px"; }
+      else { mode = "fixed"; top = "0px"; }
+      const key = mode + top;
+      if (key !== lastPin) { sticky.style.position = mode; sticky.style.top = top; lastPin = key; }
+    };
+    const progress = () => {
+      const r = wrap.getBoundingClientRect();
+      pin(r);
+      const travel = Math.max(1, wrap.offsetHeight - window.innerHeight);
+      return Math.max(0, Math.min(1, -r.top / travel));
+    };
+    let raf = null;
+    let visible = false;
+    let current = reduce ? 1 : 0;
+    let initialized = false;
+    const loop = () => {
+      raf = null;
+      if (!visible) return;
+      const target = progress();
+      if (!initialized) { current = target; initialized = true; }
+      current += (target - current) * 0.16;
+      if (Math.abs(target - current) < 0.0006) current = target;
+      render(current, false);
+      if (current !== target) raf = requestAnimationFrame(loop);
+    };
+    const kick = () => { if (visible && raf == null) raf = requestAnimationFrame(loop); };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) kick();
+        else if (raf) { cancelAnimationFrame(raf); raf = null; }
+      },
+      { rootMargin: "200px 0px 200px 0px" }
+    );
+    io.observe(wrap);
+    const onScroll = () => kick();
+    const onResize = () => { lastPin = ""; kick(); };
+    if (reduce) {
+      pin(wrap.getBoundingClientRect());
+      render(1, true);
+    } else {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onResize);
+      window.addEventListener("load", onResize);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
+    }
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("load", onResize);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [stickers]);
+  return (
+    <section className="op-cube-wrap" ref={wrapRef} aria-label="Scroll to solve the cube">
+      <div className="op-cube-sticky" ref={stickyRef} aria-hidden="true">
+        <div className="op-cube-shadow" ref={shadowRef} />
+        {/* v2: orbiting ring — pinned with the cube, spins forever */}
+        <div className="op-cube-orbit">
+          <div className="op-orbit-ring">
+            {ORBIT_TOOLS.map((t) => (
+              <div className="op-orbit-slot" key={t.label} style={{ "--a": `${t.angle}deg` }}>
+                <div className="op-orbit-badge">
+                  <div className="op-orbit-chip">
+                    {t.text ? <b>{t.text}</b> : <ToolGlyph name={t.glyph} />}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="op-cube-stage" ref={stageRef}>
+          <div className="op-cube">
+            {stickers.map((s, i) => (
+              <div
+                key={i}
+                ref={(el) => { elsRef.current[i] = el; }}
+                className={`op-sticker ${s.color}${s.logo ? " logo" : ""}`}
+              >
+                {s.logo ? "WB" : ""}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="op-cube-hint" ref={hintRef}>
+          <span>Scroll to solve</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 5l5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <div className="op-cube-dots" ref={dotsRef}>
+          <span className="op-dot" /><span className="op-dot" /><span className="op-dot" /><span className="op-dot" /><span className="op-dot" />
+        </div>
+        <div className="op-cube-solved" ref={solvedRef}>Solved ✓</div>
+      </div>
+    </section>
+  );
+}
+/* ============================================================
+TIMELINE — scroll-progress spine + staggered pop reveals
+============================================================ */
+function TimelineSection() {
+  const tlRef = useRef(null);
+  const fillRef = useRef(null);
+  useEffect(() => {
+    const tl = tlRef.current, fill = fillRef.current;
+    if (!tl || !fill) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { fill.style.transform = "scaleY(1)"; return; }
+    let raf = null;
+    let visible = false;
+    const update = () => {
+      raf = null;
+      const r = tl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.max(0, Math.min(1, (vh * 0.72 - r.top) / r.height));
+      fill.style.transform = `scaleY(${p.toFixed(4)})`;
+    };
+    const onScroll = () => { if (visible && raf == null) raf = requestAnimationFrame(update); };
+    const io = new IntersectionObserver(
+      ([e]) => { visible = e.isIntersecting; if (visible) onScroll(); },
+      { rootMargin: "120px 0px 120px 0px" }
+    );
+    io.observe(tl);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+    const items = Array.from(tl.querySelectorAll(".op-tl-item"));
+    const itemIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target;
+          el.classList.add("dot-on");
+          setTimeout(() => el.classList.add("card-on"), 120);
+          itemIO.unobserve(el);
+        });
+      },
+      { threshold: 0.35 }
+    );
+    items.forEach((it) => itemIO.observe(it));
+    return () => {
+      io.disconnect(); itemIO.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <section className="op-section op-tl-sec" aria-label="Skills and experience timeline">
+      <div className="op-container">
+        <Reveal className="op-center"><span className="op-kicker">Experience</span></Reveal>
+        <Reveal className="op-center" delay={60}><h2 className="op-h2">Skills & Experience Timeline</h2></Reveal>
+        <Reveal className="op-center" delay={120}>
+          <p className="op-section-lead">The journey so far — every skill sharpened on real projects, real deadlines, and real clients.</p>
+        </Reveal>
+        <div className="op-tl" ref={tlRef}>
+          <div className="op-tl-spine" aria-hidden="true"><div className="op-tl-spine-fill" ref={fillRef} /></div>
+          {TIMELINE.map((t) => (
+            <div className="op-tl-item" key={t.title}>
+              <div className="op-tl-card">
+                <span className="op-tl-icon"><Icon name={t.icon} size={22} /></span>
+                <p className="op-tl-date">{t.date}</p>
+                <h3 className="op-tl-title">{t.title}</h3>
+                <p className="op-tl-body">{t.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+/* --------------------------- testimonials --------------------------- */
+function Testimonials() {
+  const n = TESTIMONIALS.length;
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const rootRef = useRef(null);
+  const drag = useRef({ x: null, moved: false });
+  const go = (i) => setActive(((i % n) + n) % n);
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = rootRef.current;
+    if (!el) return;
+    let inView = false;
+    let timer = null;
+    const sync = () => {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (inView) timer = setInterval(() => setActive((a) => (a + 1) % n), 5000);
+    };
+    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.25 });
+    io.observe(el);
+    return () => { io.disconnect(); if (timer) clearInterval(timer); };
+  }, [paused, n]);
+  const posOf = (i) => {
+    let off = ((i - active) % n + n) % n;
+    if (off > n / 2) off -= n;
+    return { off, pos: Math.abs(off) > 2 ? "hide" : String(off) };
+  };
+  const onPointerDown = (e) => { drag.current = { x: e.clientX, moved: false }; };
+  const onPointerMove = (e) => {
+    if (drag.current.x !== null && Math.abs(e.clientX - drag.current.x) > 8) drag.current.moved = true;
+  };
+  const onPointerUp = (e) => {
+    if (drag.current.x === null) return;
+    const dx = e.clientX - drag.current.x;
+    drag.current.x = null;
+    if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1));
+    setTimeout(() => { drag.current.moved = false; }, 0);
+  };
+  const onPointerCancel = () => { drag.current = { x: null, moved: false }; };
+  const onKeyDown = (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
+  };
+  return (
+    <section className="op-section op-tc-sec" aria-label="Testimonials">
+      <div className="op-container">
+        <Reveal className="op-center"><span className="op-kicker">Testimonials</span></Reveal>
+        <Reveal className="op-center" delay={60}><h2 className="op-h2">What Clients & Colleagues Say</h2></Reveal>
+        <Reveal className="op-center" delay={120}>
+          <p className="op-section-lead">Real words from the people I have built with — drag, swipe, or use the arrows to explore.</p>
+        </Reveal>
+        <Reveal delay={160}>
+          <div
+            className="op-tc"
+            ref={rootRef}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+            onKeyDown={onKeyDown}
+          >
+            <div
+              className="op-tc-stage"
+              aria-roledescription="carousel"
+              aria-label="Client testimonials"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerCancel}
+            >
+              <button className="op-tc-arrow prev" type="button" aria-label="Previous testimonial" onClick={() => go(active - 1)}>
+                <svg viewBox="0 0 26 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M22 3 L4 25 L22 47" /></svg>
+              </button>
+              {TESTIMONIALS.map((t, i) => {
+                const { off, pos } = posOf(i);
+                return (
+                  <article
+                    key={t.name}
+                    className="op-tc-card"
+                    data-pos={pos}
+                    aria-hidden={off !== 0}
+                    tabIndex={off === 0 ? 0 : -1}
+                    onClick={() => { if (!drag.current.moved && off !== 0 && Math.abs(off) <= 2) go(active + off); }}
+                  >
+                    <div className="op-tc-top">
+                      <div className="op-tc-avatar" aria-hidden="true">{t.initials}</div>
+                      <div>
+                        <h3 className="op-tc-name">{t.name}</h3>
+                        <p className="op-tc-role">{t.role}</p>
+                      </div>
+                    </div>
+                    <span className="op-tc-q open" aria-hidden="true">&ldquo;</span>
+                    <p className="op-tc-text">{t.text}</p>
+                    <span className="op-tc-q close" aria-hidden="true">&rdquo;</span>
+                  </article>
+                );
+              })}
+              <button className="op-tc-arrow next" type="button" aria-label="Next testimonial" onClick={() => go(active + 1)}>
+                <svg viewBox="0 0 26 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 3 L22 25 L4 47" /></svg>
+              </button>
+            </div>
+            <div className="op-tc-dots" role="tablist" aria-label="Choose testimonial">
+              {TESTIMONIALS.map((t, i) => (
+                <button
+                  key={t.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  aria-label={`Testimonial ${i + 1}: ${t.name}`}
+                  className={`op-tc-dot ${i === active ? "on" : ""}`}
+                  onClick={() => go(i)}
+                />
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+/* ---------------------------- contact form ---------------------------- */
+function ContactForm() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", message: "" });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle");
+  const timerRef = useRef(null);
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const submit = (e) => {
+    e.preventDefault();
+    const errs = {};
+    if (!form.name.trim()) errs.name = "Please add your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Enter a valid email address.";
+    if (!form.message.trim()) errs.message = "Tell me a little about your project.";
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setStatus("sending");
+    const subject = encodeURIComponent(`Portfolio inquiry from ${form.name}`);
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nAddress: ${form.address}\n\n${form.message}`
+    );
+    timerRef.current = setTimeout(() => {
+      window.location.href = `mailto:un5280528@gmail.com?subject=${subject}&body=${body}`;
+      setStatus("sent");
+    }, 650);
+  };
+  if (status === "sent") {
+    return (
+      <div className="op-sent" role="status">
+        <div className="op-sent-icon"><Icon name="ok" size={30} /></div>
+        <h3>Message ready to send</h3>
+        <p>
+          Your email app opened with everything pre-filled — just hit send.
+          Prefer direct? <a href="mailto:un5280528@gmail.com">un5280528@gmail.com</a>
+        </p>
+        <button className="op-btn" onClick={() => { setForm({ name: "", email: "", phone: "", address: "", message: "" }); setErrors({}); setStatus("idle"); }}>
+          Write another
+        </button>
+      </div>
+    );
+  }
+  const field = (key, label, type, placeholder, required) => (
+    <div className={`op-field ${errors[key] ? "has-error" : ""}`}>
+      <label className="op-label" htmlFor={`op-f-${key}`}>{label}{required && <i> *</i>}</label>
+      <input id={`op-f-${key}`} className="op-input" type={type} value={form[key]} onChange={set(key)} placeholder={placeholder} aria-invalid={!!errors[key]} />
+      {errors[key] && <span className="op-error">{errors[key]}</span>}
+    </div>
+  );
+  return (
+    <form className="op-form" onSubmit={submit} noValidate>
+      {field("name", "Name", "text", "Your name", true)}
+      {field("email", "Email Address", "email", "you@example.com", true)}
+      {field("phone", "Phone Number", "tel", "03xx-xxxxxxx")}
+      {field("address", "Address", "text", "City, Country")}
+      <div className={`op-field full ${errors.message ? "has-error" : ""}`}>
+        <label className="op-label" htmlFor="op-f-message">Message <i> *</i></label>
+        <textarea id="op-f-message" className="op-textarea" rows={4} value={form.message} onChange={set("message")} placeholder="What are we building together?" aria-invalid={!!errors.message} />
+        {errors.message && <span className="op-error">{errors.message}</span>}
+      </div>
+      <button className="op-btn op-submit" type="submit" disabled={status === "sending"}>
+        <Icon name="send" size={17} />
+        {status === "sending" ? "Preparing…" : "Send"}
+      </button>
+      <p className="op-form-note">Opens your email app with the message pre-filled — no data leaves this page.</p>
+    </form>
+  );
+}
+/* ----------------------------- scroll top ----------------------------- */
+function ScrollTop() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let raf = null;
+    const update = () => { raf = null; setVisible(window.scrollY > 600); };
+    const onScroll = () => { if (raf == null) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <button
+      className={`op-scrolltop ${visible ? "is-visible" : ""}`}
+      aria-label="Scroll to top"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+    >
+      <Icon name="up" size={20} />
+    </button>
+  );
+}
+/* -------------------------------- page -------------------------------- */
+export default function Page() {
+  const year = new Date().getFullYear();
+  return (
+    <div className="op">
+      <style>{CSS}</style>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Jost:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+      <div className="op-aurora" aria-hidden="true" />
+      <div className="op-sparks" aria-hidden="true">
+        {Array.from({ length: 20 }).map((_, i) => <span key={i} />)}
+      </div>
+      <div className="op-frame" aria-hidden="true" />
+      <svg className="op-frame-svg" aria-hidden="true">
+        <rect className="halo" x="0" y="0" width="100%" height="100%" pathLength="100" />
+        <rect className="core" x="0" y="0" width="100%" height="100%" pathLength="100" />
+      </svg>
+      <Header />
+      <main>
+        <Hero />
+        {/* ---------------- SERVICES ---------------- */}
+        <section id="Services" className="op-section">
+          <div className="op-container">
+            <Reveal><span className="op-kicker">What I Do</span></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Services That Move Brands</h2></Reveal>
+            <Reveal delay={120}><p className="op-section-lead">Design, development and strategy — delivered end to end, with hover-revealed track records.</p></Reveal>
+            <div className="op-services-grid">
+              {SERVICES.map((s, i) => (
+                <Reveal key={s.title} delay={i * 80}>
+                  <div className="op-svc">
+                    <div className="op-svc-icon"><Icon name={s.icon} size={27} /></div>
+                    <div className="op-svc-title">{s.title}</div>
+                    <div className="op-svc-stat">{s.stat}</div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+            <div className="op-stats-grid">
+              {STATS.map((s, i) => (
+                <Reveal key={s.title} from={i === 0 ? "left" : "right"} delay={i * 90} className="op-stretch">
+                  <GlowCard>
+                    <h3 className="op-stat-title"><em>{s.title.split(" ")[0]}</em> {s.title.split(" ").slice(1).join(" ")}</h3>
+                    <p className="op-stat-text">{s.text}</p>
+                  </GlowCard>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+        {/* ---------------- ABOUT ---------------- */}
+        <section id="About" className="op-section">
+          <div className="op-container">
+            <Reveal><span className="op-kicker">About Me</span></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Inspiring The World One Project</h2></Reveal>
+            <Reveal delay={120}>
+              <p className="op-section-lead">Business consulting consultants provide expert advice and guidance to help businesses improve their performance, efficiency, and organization.</p>
+            </Reveal>
+            <div className="op-skills-grid">
+              <Reveal from="left">
+                <h3 className="op-skills-h">My Design Skills</h3>
+                {SKILLS_DESIGN.map(([n, v], i) => <SkillBar key={n} name={n} value={v} delay={i * 100} />)}
+              </Reveal>
+              <Reveal from="right">
+                <h3 className="op-skills-h">My Development Skills</h3>
+                {SKILLS_DEV.map(([n, v], i) => <SkillBar key={n} name={n} value={v} delay={i * 100} />)}
+              </Reveal>
+            </div>
+            <div className="op-story-grid">
+              <div className="op-story-cards">
+                {STORY.map((s, i) => (
+                  <Reveal key={s.n} from="left" delay={i * 80} className="op-stretch">
+                    <GlowCard>
+                      <h3 className="op-story-title"><b>{s.n}</b> {s.title}</h3>
+                      <p className="op-story-text">{s.text}</p>
+                    </GlowCard>
+                  </Reveal>
+                ))}
+              </div>
+              <Reveal from="right" className="op-stretch">
+                <Shot
+                  src="https://omar.free.nf/wp-content/uploads/2026/04/latest-services-user-image.png"
+                  alt="Omar — portrait"
+                  label="Omar · WordPress Developer"
+                />
+              </Reveal>
+            </div>
+          </div>
+        </section>
+        {/* ---------------- RESUME ---------------- */}
+        <section id="Resume" className="op-section">
+          <div className="op-container">
+            <Reveal><span className="op-kicker">Experience</span></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Where I Have Worked</h2></Reveal>
+            <Reveal delay={120}><p className="op-section-lead">Roles that shaped how I design, build and ship — from pixel-perfect interfaces to production WordPress.</p></Reveal>
+            <div className="op-resume-grid">
+              <div className="op-exp-cards">
+                {EXPERIENCE.map((e, i) => (
+                  <Reveal key={e.company} from="left" delay={i * 90} className="op-stretch">
+                    <GlowCard>
+                      <h3 className="op-exp-role">{e.role}</h3>
+                      <p className="op-exp-meta">{e.company} · {e.years}</p>
+                      <p className="op-exp-text">{e.text}</p>
+                    </GlowCard>
+                  </Reveal>
+                ))}
+              </div>
+              <Reveal from="right" className="op-stretch">
+                <Shot
+                  src="https://omar.free.nf/wp-content/uploads/2026/04/expert-img.jpg"
+                  alt="Working on a project"
+                  label="Craft · Code · Launch"
+                />
+              </Reveal>
+            </div>
+          </div>
+        </section>
+        {/* ---------------- SCROLL-SOLVED CUBE + ORBIT RING ---------------- */}
+        <CubeSection />
+        {/* ---------------- PORTFOLIO ---------------- */}
+        <section id="Portfolio" className="op-section">
+          <div className="op-container">
+            <Reveal><span className="op-kicker">Selected Work</span></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Transforming Ideas into Exceptional</h2></Reveal>
+            <Reveal delay={120}>
+              <p className="op-section-lead">In this portfolio, you will find a curated selection of projects that highlight my skills across design and development.</p>
+            </Reveal>
+            {/* alternating full-width showcase rows */}
+            <div className="op-showcase">
+              {PROJECTS.map((p, i) => {
+                const flip = i % 2 === 1;
+                return (
+                  <article className={`op-project-row ${flip ? "flip" : ""}`} key={p.img}>
+                    <Reveal from={flip ? "right" : "left"} className="op-project-media-col">
+                      <span className="op-project-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                      <Shot className="op-project-media" src={p.img} alt={p.title} label={p.tag} />
+                    </Reveal>
+                    <Reveal from={flip ? "left" : "right"} delay={100} className="op-project-info">
+                      <span className="op-project-tag">{p.tag}</span>
+                      <h3 className="op-project-title">{p.title}</h3>
+                      <p className="op-project-desc">{p.desc}</p>
+                      <a className="op-btn" href="#Contact">
+                        View Project <Icon name="arrow" size={16} />
+                      </a>
+                    </Reveal>
+                  </article>
+                );
+              })}
+            </div>
+            {/* ---------------- ELEVATED · 3 TRUE FULL-BLEED ROWS (v2) ---------------- */}
+            <Reveal className="op-center op-subhead"><h2 className="op-h2">Elevated Designs, Personalized Experiences</h2></Reveal>
+            <div className="op-pillars-stack">
+              {PILLARS.map((p, i) => (
+                <Reveal key={p.title} delay={i * 90}>
+                  <div className="op-pillar-row">
+                    <div className="op-pillar-icon"><Icon name={p.icon} size={28} /></div>
+                    <div className="op-pillar-body">
+                      <h3 className="op-pillar-title">{p.title}</h3>
+                      <p className="op-pillar-text">{p.text}</p>
+                    </div>
+                    <div className="op-pillar-cta">
+                      <a className="op-btn" href="#Contact">Read More</a>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+            <Reveal className="op-center op-subhead" delay={60}>
+              <h2 className="op-h2">A Smooth, Stress-Free Design Process</h2>
+            </Reveal>
+            <Reveal delay={120}>
+              <div className="op-process">
+                <div className="op-process-inner">
+                  {PROCESS.map((s) => (
+                    <div className="op-step" key={s.n}>
+                      <div className="op-step-n">{s.n}</div>
+                      <div className="op-step-title">{s.title}</div>
+                      <div className="op-step-text">{s.text}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+        {/* ---------------- TIMELINE ---------------- */}
+        <TimelineSection />
+        {/* ---------------- TESTIMONIALS ---------------- */}
+        <Testimonials />
+        {/* ---------------- CONTACT ---------------- */}
+        <section id="Contact" className="op-section">
+          <video className="op-video" src="/banner2.mp4" autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />
+          <div className="op-contact-overlay" aria-hidden="true" />
+          <div className="op-container">
+            <Reveal className="op-center"><span className="op-kicker">Get In Touch</span></Reveal>
+            <Reveal className="op-center" delay={60}><h2 className="op-h2">Let Us Build Something Great</h2></Reveal>
+            <Reveal className="op-center" delay={120}>
+              <p className="op-section-lead">Tell me about your project and I will get back to you within one business day.</p>
+            </Reveal>
+            <Reveal delay={160}><ContactForm /></Reveal>
+          </div>
+        </section>
+      </main>
+      {/* ---------------- FOOTER ---------------- */}
+      <footer className="op-footer">
+        <div className="op-container">
+          <div className="op-footer-grid">
+            <Reveal from="left">
+              <h2 className="op-footer-h">Get Ready<br />To Create <em>Great</em></h2>
+            </Reveal>
+            <Reveal delay={70}>
+              <h3 className="op-footer-sub">Contact</h3>
+              <ul className="op-contact-list">
+                {CONTACT_INFO.map((c) => (
+                  <li key={c.label}>
+                    <span className="op-contact-label">{c.label}:</span>
+                    {c.href ? <a className="op-contact-link" href={c.href}>{c.value}</a> : <span className="op-contact-text">{c.value}</span>}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+            <Reveal from="right" delay={130}>
+              <h3 className="op-footer-sub">Find Us on Social Media</h3>
+              <div className="op-socials">
+                {FOOTER_SOCIALS.map((s) => (
+                  <a key={s.name} className="op-social" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
+                    <Brand name={s.name} />
+                  </a>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+          <div className="op-footer-bottom">
+            <span>Omar © {year} — All Rights Reserved</span>
+            <span>Terms And Conditions&nbsp;&nbsp;|&nbsp;&nbsp;Privacy Policy&nbsp;&nbsp;|&nbsp;&nbsp;<a href="#Contact">Contact Us</a></span>
+          </div>
+        </div>
+      </footer>
+      <ScrollTop />
+    </div>
+  );
+}
