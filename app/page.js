@@ -129,6 +129,30 @@ text-shadow:0 0 4px rgba(255,255,255,.85),0 0 12px rgba(79,195,255,.9),0 0 28px 
 .op-tile{width:140px;height:140px;background:rgba(19,155,253,.05);border:1px solid rgba(19,155,253,.4);border-radius:12px;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transition:transform .12s ease-out,box-shadow .3s,border-color .3s;box-shadow:0 10px 30px rgba(0,0,0,.5);will-change:transform}
 .op-tilt:hover .op-tile{border-color:var(--blue);box-shadow:0 15px 35px rgba(19,155,253,.25)}
 .op-tile-text{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:#fff;transform:translateZ(30px);text-shadow:0 0 15px var(--blue)}
+
+/* ---------- hero entrance ---------- */
+.op-hero{isolation:isolate;overflow:hidden}
+.op-hero .op-video{transform:scale(1.42);transform-origin:50% 48%;opacity:.72;filter:brightness(.78) saturate(1.18);animation:opHeroDeepZoom 3.2s cubic-bezier(.16,1,.3,1) .12s both,opHeroVideoFloat 24s ease-in-out 3.35s infinite alternate;will-change:transform,filter}
+.op-hero-overlay{overflow:hidden}
+.op-hero-overlay::after{content:"";position:absolute;inset:-20% auto -20% -55%;width:38%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(63,184,255,.10),rgba(255,255,255,.08),transparent);filter:blur(12px);animation:opHeroLightSweep 2.2s .9s cubic-bezier(.2,.7,.2,1) both;pointer-events:none}
+.op-hero-grid{position:relative;z-index:2}
+.op-hero-grid>div:first-child>*{opacity:0;animation:opHeroContentIn .95s cubic-bezier(.16,1,.3,1) both}
+.op-hero-grid>div:first-child>.op-hello{animation-delay:.48s}
+.op-hero-grid>div:first-child>.op-title{animation-delay:.66s}
+.op-hero-grid>div:first-child>.op-rotator{animation-delay:.84s}
+.op-hero-grid>div:first-child>.op-lead{animation-delay:1.02s}
+.op-hero-grid>div:first-child>.op-hero-cta{animation-delay:1.2s}
+.op-hero-grid>.op-tilt{opacity:0;animation:opHeroVisualIn 1.45s .72s cubic-bezier(.16,1,.3,1) both}
+.op-tilt::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(19,155,253,.18),transparent 58%);opacity:.5;animation:opHeroGlow 5s ease-in-out 2.2s infinite alternate}
+@keyframes opHeroDeepZoom{0%{transform:scale(1.42);filter:brightness(.45) saturate(.8);opacity:.35}65%{filter:brightness(.82) saturate(1.22);opacity:.82}100%{transform:scale(1.015);filter:brightness(.78) saturate(1.18);opacity:.72}}
+@keyframes opHeroVideoFloat{from{transform:scale(1.015) translate3d(0,0,0)}to{transform:scale(1.075) translate3d(-.8%,.5%,0)}}
+@keyframes opHeroLightSweep{0%{left:-55%;opacity:0}18%{opacity:1}100%{left:125%;opacity:0}}
+@keyframes opHeroContentIn{0%{opacity:0;transform:translate3d(0,34px,0);filter:blur(9px)}70%{filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0);filter:none}}
+@keyframes opHeroVisualIn{0%{opacity:0;transform:translate3d(42px,18px,0) scale(.82) rotateY(-9deg);filter:blur(12px)}70%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotateY(0);filter:none}}
+@keyframes opHeroGlow{from{opacity:.22;transform:scale(.9)}to{opacity:.75;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){
+ .op-hero .op-video,.op-hero-overlay::after,.op-hero-grid>div:first-child>*,.op-hero-grid>.op-tilt,.op-tilt::before{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+}
 /* ---------- sections ---------- */
 .op-section{position:relative;padding:var(--section-gap) 0;scroll-margin-top:104px}
 #Services{background:radial-gradient(55% 45% at 12% 0%,rgba(19,155,253,.07),transparent 70%)}
@@ -462,6 +486,30 @@ background:radial-gradient(circle at 92% 0%,transparent 118px,rgba(255,255,255,.
 @keyframes opFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes opFadeLeft{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @keyframes opFadeRight{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+
+/* ---------- cinematic content motion pack ---------- */
+.op-reveal{position:relative;isolation:isolate;overflow:visible}
+.op-reveal::before{content:"";position:absolute;inset:-10px -14px;z-index:-1;pointer-events:none;opacity:0;background-image:radial-gradient(circle,rgba(19,155,253,.55) 1px,transparent 1.5px);background-size:13px 13px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 72%);transform:scale(.72);}
+.op-reveal.is-in::before{animation:opDotsBloom 1.15s cubic-bezier(.16,1,.3,1) both}
+@keyframes opDotsBloom{0%{opacity:0;transform:scale(.72);background-position:0 18px}35%{opacity:.72}100%{opacity:0;transform:scale(1.12);background-position:0 0}}
+.op-reveal.is-in :is(h2,h3,.op-section-lead,.op-stat-text,.op-footer-h){animation:opTextLift .82s cubic-bezier(.16,1,.3,1) both}
+.op-reveal.is-in :is(h2,h3){animation-delay:var(--motion-delay,0ms)}
+@keyframes opTextLift{0%{opacity:0;transform:translateY(22px);filter:blur(7px);letter-spacing:.035em}65%{filter:blur(0)}100%{opacity:1;transform:translateY(0);letter-spacing:normal}}
+.op-reveal.is-in :is(img,.op-shot,.op-project-media,.op-project-image){animation:opImageReveal 1.05s cubic-bezier(.16,1,.3,1) both;transform-origin:center;}
+@keyframes opImageReveal{0%{opacity:0;clip-path:inset(0 0 100% 0 round 14px);transform:scale(1.08) rotate(-1deg);filter:brightness(1.6) saturate(1.35)}55%{opacity:1;clip-path:inset(0 0 0 0 round 14px);filter:brightness(1.12) saturate(1.2)}100%{opacity:1;clip-path:inset(0 0 0 0 round 14px);transform:scale(1) rotate(0);filter:none}}
+.op-reveal.is-in :is(.op-svc,.op-glow,.op-timeline-item,.op-testimonial,.op-pillar,.op-process-step){animation:opCardPop .85s cubic-bezier(.16,1,.3,1) both}
+@keyframes opCardPop{0%{opacity:0;transform:translateY(32px) scale(.965);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:none}}
+.op-reveal.is-in .op-kicker{animation:opKickerScan .8s cubic-bezier(.16,1,.3,1) both}
+@keyframes opKickerScan{0%{opacity:0;transform:translateX(-24px);filter:blur(4px)}65%{filter:blur(0)}100%{opacity:1;transform:none}}
+.op-shot img,.op-project-media img{transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .6s ease}
+.op-shot:hover img,.op-project-media:hover img{transform:scale(1.055);filter:saturate(1.18) contrast(1.04)}
+.op-svc-icon,.op-svc-back-icon{transition:transform .65s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.op-svc:hover .op-svc-icon{transform:translateY(-5px) rotate(-8deg);box-shadow:0 0 28px rgba(19,155,253,.35)}
+@media(prefers-reduced-motion:reduce){
+ .op-reveal::before{animation:none!important;display:none!important}
+ .op-reveal.is-in :is(h2,h3,.op-section-lead,.op-stat-text,.op-footer-h,img,.op-shot,.op-project-media,.op-project-image,.op-svc,.op-glow,.op-timeline-item,.op-testimonial,.op-pillar,.op-process-step){animation:none!important;filter:none!important;clip-path:none!important;transform:none!important}
+}
+
 /* ---------- responsive ---------- */
 @media (max-width:1200px){
 .op-process-inner{padding:60px 26px}
@@ -1768,6 +1816,7 @@ export default function Page() {
 useEffect(() => {
   setYear(new Date().getFullYear());
 }, []);
+
   return (
     <div className="op">
       <style>{CSS}</style>
