@@ -650,6 +650,79 @@ margin-block:0!important;
 .op-footer-grid > .op-reveal{gap:15px}
 .op-container > .op-reveal + .op-reveal{margin-top:14px}
 }
+
+/* ---------- testimonials: branded dimensional cards ---------- */
+.op-tc-sec{position:relative;isolation:isolate;overflow:visible}
+.op-tc{width:100%;max-width:1500px;margin-inline:auto;--dx1:clamp(250px,29vw,390px);--dx2:clamp(430px,48vw,650px)}
+.op-tc-stage{height:500px;max-width:1500px;margin:0 auto;overflow:visible;isolation:isolate;perspective:1800px;touch-action:pan-y}
+.op-tc-card{z-index:2;isolation:isolate;overflow:visible;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform;
+  background:linear-gradient(148deg,#101e40 0%,#0b1532 52%,#080f25 100%);
+  border:1px solid rgba(19,155,253,.28);border-radius:24px;
+  box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .65s cubic-bezier(.2,.75,.25,1),opacity .45s ease,border-color .3s,box-shadow .35s,filter .35s;
+}
+/* Physical side wall: makes each testimonial read as a solid object, not a glowing panel. */
+.op-tc-card::after{content:"";position:absolute;inset:8px -8px -9px 8px;z-index:-2;border-radius:inherit;
+  background:linear-gradient(145deg,rgba(19,155,253,.28),rgba(7,12,32,.98) 48%,rgba(122,92,255,.22));
+  border:1px solid rgba(19,155,253,.22);transform:translateZ(-18px);box-shadow:0 20px 28px rgba(0,0,0,.22);pointer-events:none;
+}
+.op-tc-card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.075),transparent 30%,transparent 70%,rgba(19,155,253,.07));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.25);
+}
+.op-tc-card[data-pos="0"]{z-index:8;opacity:1;pointer-events:auto;cursor:default;border-color:rgba(19,155,253,.68);
+  transform:translate(-50%,-50%) translateZ(46px) rotateX(1deg);
+  box-shadow:0 30px 64px rgba(0,0,0,.48),0 12px 28px rgba(4,107,210,.16),inset 0 1px 0 rgba(255,255,255,.11);
+}
+.op-tc-card[data-pos="0"]:hover,.op-tc-card[data-pos="0"]:focus-visible{transform:translate(-50%,-50%) translateY(-8px) translateZ(64px) rotateX(1.5deg);
+  border-color:#139BFD;box-shadow:0 38px 78px rgba(0,0,0,.52),0 16px 34px rgba(4,107,210,.22),inset 0 1px 0 rgba(255,255,255,.14);outline:none}
+.op-tc-card[data-pos="-1"]{z-index:5;opacity:.92;pointer-events:auto;transform:translate(-50%,-50%) translateX(calc(-1 * var(--dx1))) translateZ(-34px) rotateY(19deg) scale(.88);filter:saturate(.84)}
+.op-tc-card[data-pos="1"]{z-index:5;opacity:.92;pointer-events:auto;transform:translate(-50%,-50%) translateX(var(--dx1)) translateZ(-34px) rotateY(-19deg) scale(.88);filter:saturate(.84)}
+.op-tc-card[data-pos="-2"]{z-index:3;opacity:.48;pointer-events:auto;transform:translate(-50%,-50%) translateX(calc(-1 * var(--dx2))) translateZ(-100px) rotateY(25deg) scale(.76);filter:saturate(.62)}
+.op-tc-card[data-pos="2"]{z-index:3;opacity:.48;pointer-events:auto;transform:translate(-50%,-50%) translateX(var(--dx2)) translateZ(-100px) rotateY(-25deg) scale(.76);filter:saturate(.62)}
+.op-tc-card[data-pos="hide"]{z-index:1;opacity:0;pointer-events:none}
+.op-tc-top,.op-tc-text,.op-tc-q{position:relative;z-index:1}
+.op-tc-top{align-items:center;gap:18px}
+.op-tc-avatar{flex:0 0 82px;width:82px;height:82px;border-radius:18px;transform:translateZ(24px) rotate(-3deg);
+  background:linear-gradient(145deg,rgba(19,155,253,.2),rgba(7,12,32,.8));border:1px solid rgba(19,155,253,.58);
+  box-shadow:7px 8px 0 rgba(4,107,210,.12),inset 0 1px 0 rgba(255,255,255,.12);color:#54baff;
+  font-family:'Montserrat',sans-serif;font-size:27px;font-weight:800;transition:transform .35s,box-shadow .35s,border-color .35s}
+.op-tc-card[data-pos="0"]:hover .op-tc-avatar{transform:translateZ(34px) rotate(0deg) translateY(-2px);box-shadow:9px 10px 0 rgba(4,107,210,.16),0 10px 24px rgba(19,155,253,.16)}
+.op-tc-name{font-size:clamp(21px,2vw,26px);letter-spacing:-.35px}
+.op-tc-role{font-size:14px;letter-spacing:.25px;color:#59baff}
+.op-tc-text{font-size:clamp(16px,1.35vw,18px);line-height:1.72;font-weight:500;color:rgba(255,255,255,.88);transform:translateZ(15px)}
+.op-tc-q{color:rgba(19,155,253,.36);font-size:34px}
+.op-tc-q.open{left:0;top:0}.op-tc-q.close{right:0;bottom:0}
+.op-tc-arrow{top:50%;z-index:12;width:48px;height:58px;margin-top:-29px;display:grid;place-items:center;border-radius:14px;
+  background:linear-gradient(145deg,#10254a,#09132c);border:1px solid rgba(19,155,253,.38);color:#fff;
+  box-shadow:0 8px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .25s,border-color .25s,background .25s,box-shadow .25s}
+.op-tc-arrow:hover,.op-tc-arrow:focus-visible{background:linear-gradient(145deg,#0d5aa0,#10254a);border-color:#139BFD;color:#fff;box-shadow:0 10px 24px rgba(19,155,253,.22);outline:none}
+.op-tc-arrow.prev{left:0}.op-tc-arrow.next{right:0}
+.op-tc-arrow.prev:hover{transform:translateX(-3px) translateY(-2px)}.op-tc-arrow.next:hover{transform:translateX(3px) translateY(-2px)}
+.op-tc-dots{position:relative;z-index:12;display:flex;justify-content:center;align-items:center;gap:10px;margin-top:18px}
+.op-tc-dot{cursor:pointer;width:8px;height:8px;min-width:8px;min-height:8px;border-radius:10px;background:rgba(19,155,253,.26);transition:width .3s,background .3s,box-shadow .3s}
+.op-tc-dot.on{width:28px;background:#139BFD;box-shadow:0 0 12px rgba(19,155,253,.38)}
+.op-tc-dot:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(max-width:1100px){.op-tc{--dx1:clamp(220px,29vw,310px);--dx2:clamp(360px,45vw,470px)}.op-tc-stage{height:480px}.op-tc-card{width:min(420px,76vw);padding:42px 38px 36px}}
+@media(max-width:760px){
+ .op-tc{--dx1:44vw;--dx2:76vw}.op-tc-stage{height:475px;max-width:100%;touch-action:pan-y}
+ .op-tc-card{width:calc(100% - 58px);max-width:420px;height:356px;padding:32px 26px 28px;border-radius:21px}
+ .op-tc-card[data-pos="0"]{transform:translate(-50%,-50%) translateZ(30px)}
+ .op-tc-card[data-pos="0"]:hover,.op-tc-card[data-pos="0"]:focus-visible{transform:translate(-50%,-50%) translateY(-4px) translateZ(40px)}
+ .op-tc-card[data-pos="-1"]{transform:translate(-50%,-50%) translateX(-44vw) translateZ(-30px) rotateY(12deg) scale(.84)}
+ .op-tc-card[data-pos="1"]{transform:translate(-50%,-50%) translateX(44vw) translateZ(-30px) rotateY(-12deg) scale(.84)}
+ .op-tc-card[data-pos="-2"],.op-tc-card[data-pos="2"]{opacity:0;pointer-events:none}
+ .op-tc-avatar{flex-basis:68px;width:68px;height:68px;font-size:22px;border-radius:15px}
+ .op-tc-name{font-size:20px}.op-tc-role{font-size:13px}
+ .op-tc-text{font-size:15.5px;line-height:1.62;margin-top:18px}
+ .op-tc-q.open{left:0;top:0}.op-tc-q.close{right:0;bottom:0}
+ .op-tc-arrow{top:auto;bottom:0;width:42px;height:40px;margin:0;border-radius:12px}
+ .op-tc-arrow.prev{left:calc(50% - 54px)}.op-tc-arrow.next{right:calc(50% - 54px)}
+ .op-tc-arrow svg{width:15px;height:26px}.op-tc-dots{margin-top:12px}
+}
+@media(max-width:390px){.op-tc-stage{height:455px}.op-tc-card{width:calc(100% - 46px);height:348px;padding:28px 21px 24px}.op-tc-top{gap:13px}.op-tc-text{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.op-tc-card,.op-tc-avatar,.op-tc-arrow,.op-tc-dot{transition:none}.op-tc-card{will-change:auto}}
+
 `;
 
 /* ------------------------------ data ------------------------------ */
@@ -1790,14 +1863,67 @@ function TimelineSection() {
 }
 
 /* --------------------------- testimonials --------------------------- */
+/* ============================================================
+   TESTIMONIALS — GSAP text choreography + magnetic / tilt hovers
+   Drop-in replacement (helpers + component). Works with the
+   existing TESTIMONIALS data and op-tc-* styles; GSAP loads from
+   CDN once and degrades gracefully to the CSS carousel.
+   ============================================================ */
+const TC_GSAP_URL = "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js";
+let tcGsapPromise = null;
+function loadTcGsap() {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (window.gsap) return Promise.resolve(window.gsap);
+  if (!tcGsapPromise) {
+    tcGsapPromise = new Promise((resolve) => {
+      let settled = false;
+      const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+      const bail = setTimeout(() => done(null), 7000);
+      const s = document.createElement("script");
+      s.src = TC_GSAP_URL;
+      s.async = true;
+      s.onload = () => { clearTimeout(bail); done(window.gsap || null); };
+      s.onerror = () => { clearTimeout(bail); done(null); };
+      document.head.appendChild(s);
+    });
+  }
+  return tcGsapPromise;
+}
+
+const TC_CSS = `
+.op-tc-h{perspective:900px}
+.op-tc-hch,.op-tc-w{display:inline-block;will-change:transform,opacity}
+.op-tc-w{margin-right:.3em}
+.op-tc-w:last-child{margin-right:0}
+.op-tc-card{perspective:1100px;overflow:hidden}
+.op-tc-inner{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(16px,1.5vw,22px);transform-style:preserve-3d;will-change:transform}
+.op-tc-inner > *{margin-block:0!important}
+.op-tc-shine{position:absolute;top:-20%;bottom:-20%;left:0;width:45%;transform:skewX(-16deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),rgba(19,155,253,.16),transparent);filter:blur(10px);opacity:0;pointer-events:none;z-index:2;will-change:transform,opacity}
+.op-tc-avatar{will-change:transform}
+.op-tc.gsap-on .op-tc-arrow{transition:color .25s}
+.op-tc.gsap-on .op-tc-dot{transition:background .3s,box-shadow .3s}
+.op-tc-sec .op-reveal.is-in :is(.op-tc-h,.op-tc-lead,.op-tc-name){animation:none}
+@media (prefers-reduced-motion:reduce){
+.op-tc-hch,.op-tc-w,.op-tc-inner,.op-tc-avatar{transform:none!important;opacity:1!important;filter:none!important}
+.op-tc-shine{display:none}
+}
+`;
+
 function Testimonials() {
   const n = TESTIMONIALS.length;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [gsap, setGsap] = useState(null);
   const rootRef = useRef(null);
+  const sectionRef = useRef(null);
+  const cardEls = useRef([]);
+  const dotEls = useRef([]);
+  const quick = useRef({});
   const drag = useRef({ x: null, moved: false });
+
   const go = (i) => setActive(((i % n) + n) % n);
 
+  /* ---------------- autoplay (unchanged behaviour) ---------------- */
   useEffect(() => {
     if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1814,12 +1940,150 @@ function Testimonials() {
     return () => { io.disconnect(); if (timer) clearInterval(timer); };
   }, [paused, n]);
 
+  /* ---------------- load GSAP once ---------------- */
+  useEffect(() => {
+    let alive = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    loadTcGsap().then((g) => { if (alive && g) setGsap(g); });
+    return () => {
+      alive = false;
+      const g = window.gsap;
+      const sec = sectionRef.current;
+      if (g && sec) {
+        g.killTweensOf(sec.querySelectorAll(".op-tc-inner,.op-tc-avatar,.op-tc-arrow,.op-tc-dot,.op-tc-shine,.op-tc-hch,.op-tc-w,.op-tc-q"));
+      }
+      quick.current = {};
+    };
+  }, []);
+
+  /* ---------------- entrance: headline chars, lead words, cards ---------------- */
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!gsap || !sec) return;
+    let ctx = null;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        ctx = gsap.context(() => {
+          const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+          tl.fromTo(sec.querySelectorAll(".op-tc-hch"),
+            { yPercent: 120, opacity: 0, rotationX: -85, transformOrigin: "50% 100%" },
+            { yPercent: 0, opacity: 1, rotationX: 0, duration: 0.7, stagger: 0.02, ease: "back.out(1.7)" }, 0)
+            .fromTo(sec.querySelectorAll(".op-tc-lead .op-tc-w"),
+              { y: 14, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.5, stagger: 0.014, clearProps: "transform,opacity" }, 0.25)
+            .fromTo(sec.querySelectorAll(".op-tc-inner"),
+              { y: 26, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.65, stagger: 0.07, clearProps: "transform,opacity" }, 0.35);
+        }, sec);
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(sec);
+    return () => { io.disconnect(); if (ctx) ctx.revert(); };
+  }, [gsap]);
+
+  /* ---------------- active card: quote words bloom, name/role rise, avatar pop ---------------- */
+  useEffect(() => {
+    const card = cardEls.current[active];
+    if (!gsap || !card) return;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.fromTo(card.querySelectorAll(".op-tc-avatar"),
+        { scale: 0.72, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2)", clearProps: "transform,opacity" }, 0)
+        .fromTo(card.querySelectorAll(".op-tc-name,.op-tc-role"),
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, stagger: 0.08, clearProps: "transform,opacity" }, 0.06)
+        .fromTo(card.querySelectorAll(".op-tc-text .op-tc-w"),
+          { y: 15, opacity: 0, filter: "blur(6px)" },
+          { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.5, stagger: 0.016, clearProps: "transform,opacity,filter" }, 0.12)
+        .fromTo(card.querySelectorAll(".op-tc-q"),
+          { scale: 0.4, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.4)", stagger: 0.1, clearProps: "transform,opacity" }, 0.2);
+      const dot = dotEls.current[active];
+      if (dot) {
+        gsap.fromTo(dot, { scale: 1.7 }, { scale: 1.3, duration: 0.7, ease: "elastic.out(1,.5)", clearProps: "transform" });
+      }
+      const inner = card.querySelector(".op-tc-inner");
+      if (inner) gsap.to(inner, { rotationX: 0, rotationY: 0, scale: 1, duration: 0.4, overwrite: "auto" });
+    }, card);
+    return () => ctx.revert();
+  }, [active, gsap]);
+
+  /* ---------------- GSAP hovers: pointer tilt + light sweep + magnetic ---------------- */
+  const tiltFor = (i, inner) => {
+    if (!quick.current[i]) {
+      quick.current[i] = {
+        rx: gsap.quickTo(inner, "rotationX", { duration: 0.5, ease: "power3" }),
+        ry: gsap.quickTo(inner, "rotationY", { duration: 0.5, ease: "power3" }),
+        sc: gsap.quickTo(inner, "scale", { duration: 0.5, ease: "power3" }),
+      };
+    }
+    return quick.current[i];
+  };
+  const onCardEnter = (i) => (e) => {
+    if (!gsap || drag.current.x !== null) return;
+    const card = e.currentTarget;
+    const shine = card.querySelector(".op-tc-shine");
+    const avatar = card.querySelector(".op-tc-avatar");
+    if (shine) {
+      gsap.fromTo(shine, { xPercent: -160, opacity: 0 },
+        { xPercent: 260, opacity: 1, duration: 0.9, ease: "power2.out",
+          onComplete: () => gsap.to(shine, { opacity: 0, duration: 0.3 }) });
+    }
+    if (avatar) gsap.to(avatar, { scale: 1.08, duration: 0.4, ease: "power3.out", overwrite: "auto" });
+  };
+  const onCardMove = (i) => (e) => {
+    if (!gsap || drag.current.x !== null) return;
+    const card = e.currentTarget;
+    const inner = card.querySelector(".op-tc-inner");
+    if (!inner) return;
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    const q = tiltFor(i, inner);
+    q.rx(-py * 7);
+    q.ry(px * 9);
+    q.sc(1.02);
+  };
+  const onCardLeave = (i) => (e) => {
+    if (!gsap) return;
+    const card = e.currentTarget;
+    const inner = card.querySelector(".op-tc-inner");
+    const avatar = card.querySelector(".op-tc-avatar");
+    if (inner) {
+      const q = tiltFor(i, inner);
+      q.rx(0); q.ry(0); q.sc(1);
+    }
+    if (avatar) gsap.to(avatar, { scale: 1, duration: 0.45, ease: "power3.out", overwrite: "auto" });
+  };
+  const magnet = (e) => {
+    if (!gsap) return;
+    const b = e.currentTarget;
+    const r = b.getBoundingClientRect();
+    gsap.to(b, {
+      x: (e.clientX - r.left - r.width / 2) * 0.35,
+      y: (e.clientY - r.top - r.height / 2) * 0.35,
+      duration: 0.4, ease: "power3.out", overwrite: "auto",
+    });
+  };
+  const magnetOut = (e) => {
+    if (!gsap) return;
+    gsap.to(e.currentTarget, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1,.45)", overwrite: "auto" });
+  };
+
+  /* ---------------- drag / swipe / keys (unchanged behaviour) ---------------- */
   const posOf = (i) => {
     let off = ((i - active) % n + n) % n;
     if (off > n / 2) off -= n;
     return { off, pos: Math.abs(off) > 2 ? "hide" : String(off) };
   };
-  const onPointerDown = (e) => { drag.current = { x: e.clientX, moved: false }; };
+  const onPointerDown = (e) => {
+    if (e.target.closest("button")) return;
+    drag.current = { x: e.clientX, moved: false };
+  };
   const onPointerMove = (e) => {
     if (drag.current.x !== null && Math.abs(e.clientX - drag.current.x) > 8) drag.current.moved = true;
   };
@@ -1836,17 +2100,32 @@ function Testimonials() {
     else if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
   };
 
+  const headline = "What Clients & Colleagues Say";
+  const lead = "Real words from the people I have built with — drag, swipe, or use the arrows to explore.";
+
   return (
-    <section className="op-section op-tc-sec" aria-label="Testimonials">
+    <section className="op-section op-tc-sec" aria-label="Testimonials" ref={sectionRef}>
+      <style>{TC_CSS}</style>
       <div className="op-container">
         <Reveal className="op-center"><Kicker>Testimonials</Kicker></Reveal>
-        <Reveal className="op-center" delay={60}><h2 className="op-h2">What Clients & Colleagues Say</h2></Reveal>
+        <Reveal className="op-center" delay={60}>
+          <h2 className="op-h2 op-tc-h">
+            {headline.split(" ").map((w, wi, arr) => (
+              <span key={wi} style={{ display: "inline-block", whiteSpace: "nowrap" }}>
+                {w.split("").map((c, ci) => <span key={ci} className="op-tc-hch">{c}</span>)}
+                {wi < arr.length - 1 ? <span className="op-tc-hch">{"\u00A0"}</span> : null}
+              </span>
+            ))}
+          </h2>
+        </Reveal>
         <Reveal className="op-center" delay={120}>
-          <p className="op-section-lead">Real words from the people I have built with — drag, swipe, or use the arrows to explore.</p>
+          <p className="op-section-lead op-tc-lead">
+            {lead.split(" ").map((w, i) => <span key={i} className="op-tc-w">{w}</span>)}
+          </p>
         </Reveal>
         <Reveal delay={160}>
           <div
-            className="op-tc"
+            className={`op-tc ${gsap ? "gsap-on" : ""}`}
             ref={rootRef}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
@@ -1863,7 +2142,12 @@ function Testimonials() {
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerCancel}
             >
-              <button className="op-tc-arrow prev" type="button" aria-label="Previous testimonial" onClick={() => go(active - 1)}>
+              <button
+                className="op-tc-arrow prev" type="button" aria-label="Previous testimonial"
+                onPointerDown={(e) => e.stopPropagation()}
+                onPointerMove={magnet} onPointerLeave={magnetOut}
+                onClick={() => go(active - 1)}
+              >
                 <svg viewBox="0 0 26 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M22 3 L4 25 L22 47" /></svg>
               </button>
               {TESTIMONIALS.map((t, i) => {
@@ -1871,26 +2155,40 @@ function Testimonials() {
                 return (
                   <article
                     key={t.name}
+                    ref={(el) => { cardEls.current[i] = el; }}
                     className="op-tc-card"
                     data-pos={pos}
                     aria-hidden={off !== 0}
                     tabIndex={off === 0 ? 0 : -1}
+                    onPointerEnter={onCardEnter(i)}
+                    onPointerMove={onCardMove(i)}
+                    onPointerLeave={onCardLeave(i)}
                     onClick={() => { if (!drag.current.moved && off !== 0 && Math.abs(off) <= 2) go(active + off); }}
                   >
-                    <div className="op-tc-top">
-                      <div className="op-tc-avatar" aria-hidden="true">{t.initials}</div>
-                      <div>
-                        <h3 className="op-tc-name">{t.name}</h3>
-                        <p className="op-tc-role">{t.role}</p>
+                    <div className="op-tc-shine" aria-hidden="true" />
+                    <div className="op-tc-inner">
+                      <div className="op-tc-top">
+                        <div className="op-tc-avatar" aria-hidden="true">{t.initials}</div>
+                        <div>
+                          <h3 className="op-tc-name">{t.name}</h3>
+                          <p className="op-tc-role">{t.role}</p>
+                        </div>
                       </div>
+                      <p className="op-tc-text">
+                        {t.text.split(" ").map((w, wi) => <span key={wi} className="op-tc-w">{w}</span>)}
+                      </p>
                     </div>
                     <span className="op-tc-q open" aria-hidden="true">&ldquo;</span>
-                    <p className="op-tc-text">{t.text}</p>
                     <span className="op-tc-q close" aria-hidden="true">&rdquo;</span>
                   </article>
                 );
               })}
-              <button className="op-tc-arrow next" type="button" aria-label="Next testimonial" onClick={() => go(active + 1)}>
+              <button
+                className="op-tc-arrow next" type="button" aria-label="Next testimonial"
+                onPointerDown={(e) => e.stopPropagation()}
+                onPointerMove={magnet} onPointerLeave={magnetOut}
+                onClick={() => go(active + 1)}
+              >
                 <svg viewBox="0 0 26 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 3 L22 25 L4 47" /></svg>
               </button>
             </div>
@@ -1898,11 +2196,14 @@ function Testimonials() {
               {TESTIMONIALS.map((t, i) => (
                 <button
                   key={t.name}
+                  ref={(el) => { dotEls.current[i] = el; }}
                   type="button"
                   role="tab"
                   aria-selected={i === active}
                   aria-label={`Testimonial ${i + 1}: ${t.name}`}
                   className={`op-tc-dot ${i === active ? "on" : ""}`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onPointerMove={magnet} onPointerLeave={magnetOut}
                   onClick={() => go(i)}
                 />
               ))}
