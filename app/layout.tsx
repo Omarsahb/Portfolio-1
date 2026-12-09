@@ -85,7 +85,10 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-neutral-950 font-sans text-neutral-100">
+      <body
+  suppressHydrationWarning
+  className="flex min-h-full flex-col bg-neutral-950 font-sans text-neutral-100"
+>
         {children}
       </body>
     </html>
