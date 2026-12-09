@@ -804,25 +804,25 @@ const FOOTER_SOCIALS = [
 ];
 
 const SERVICES = [
-  { icon: "bulb", title: "Next.js & Node.js Development", stat: "Modern Web Apps" },
-  { icon: "star", title: "WordPress Development", stat: "Business Websites" },
-  { icon: "check", title: "Technical SEO & Optimization", stat: "Search Visibility" },
-  { icon: "desktop", title: "Web Hosting & Maintenance", stat: "Secure & Reliable" },
+  { icon: "bulb", title: "Marketing", stat: "120 Projects" },
+  { icon: "star", title: "UI/UX Design", stat: "241 Projects" },
+  { icon: "check", title: "Web Re-Design", stat: "331 Projects" },
+  { icon: "desktop", title: "Web Designs", stat: "120 Projects" },
 ];
 const STATS = [
-  { title: "Full-Stack Web Development", text: "I build responsive websites and web applications with modern JavaScript technologies, including Next.js, React, and Node.js, with a focus on clean code, usability, and performance." },
-  { title: "Complete Website Solutions", text: "From WordPress development and UI/UX design to hosting setup, website maintenance, and technical SEO, I help businesses build, improve, and manage their online presence." },
+  { title: "25 Years of Experience", text: "Business consulting consultants provide expert advice and guidance to help businesses improve their performance and efficiency." },
+  { title: "1,000+ Our Satisfied Clients", text: "Through team effort and group work, we have been able to satisfy a large number of our clients across the globe." },
 ];
-const SKILLS_DESIGN = [["UI/UX Design", 95], ["Figma", 90], ["Responsive Web Design", 95], ["Website Prototyping", 85]];
-const SKILLS_DEV = [["Next.js", 90], ["Node.js", 85], ["JavaScript", 90], ["WordPress", 95]];
+const SKILLS_DESIGN = [["Photoshop", 100], ["Figma", 95], ["Adobe XD", 80], ["Adobe Illustrator", 85]];
+const SKILLS_DEV = [["HTML", 100], ["CSS", 95], ["JavaScript", 80], ["WordPress", 85]];
 const STORY = [
-  { n: "01.", title: "Web Development That Solves Problems", text: "I develop responsive websites and web applications using Next.js, React, Node.js, and WordPress. Each project is planned around its goals, audience, performance, and long-term maintainability." },
-  { n: "02.", title: "Design Focused on User Experience", text: "I use UI/UX principles and thoughtful interface design to create clear, accessible, and easy-to-use digital experiences across desktop, tablet, and mobile screens." },
-  { n: "03.", title: "Performance, Hosting & SEO", text: "A successful website needs more than an attractive design. I also focus on reliable hosting, website security, technical maintenance, page performance, and search engine optimization." },
+  { n: "01.", title: "A Portfolio of Creativity", text: "Business consulting consultants provide expert advice and guidance to help businesses improve their performance and efficiency." },
+  { n: "02.", title: "My Portfolio of Innovation", text: "My work is driven by the belief that thoughtful design and strategic planning can empower brands and transform businesses." },
+  { n: "03.", title: "A Showcase of My Projects", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in responsive web design and development." },
 ];
 const EXPERIENCE = [
-  { role: "UI/UX Designer", company: "Soft Tech", years: "2 Years", text: "Creating user-focused website interfaces, wireframes, prototypes, and responsive layouts. I turn project requirements into clear visual experiences and practical design systems." },
-  { role: "Web Developer", company: "ModernTech", years: "3 Years", text: "Developing and improving modern websites with JavaScript, React, Next.js, and WordPress, with attention to responsive layouts, maintainable code, and website performance." },
+  { role: "UI/UX Designer", company: "Soft Tech", years: "2 Years", text: "Designing interfaces people love — component systems, prototypes, and pixel-perfect handoffs that turned rough ideas into shipped product screens." },
+  { role: "Web Developer", company: "ModernTech", years: "3 Years", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in modern, performant web development." },
 ];
 const TIMELINE = [
   { icon: "desktop", date: "2021 – Present", title: "WordPress Development", text: "5+ years building fast, secure WordPress sites — custom themes, Elementor builds, and WooCommerce stores tuned for speed, stability, and SEO." },
@@ -841,20 +841,20 @@ const TESTIMONIALS = [
   { initials: "EM", name: "Emily C.", role: "Content Strategist", text: "He turned our Figma mocks into a living, breathing site — accessible, responsive, and exactly on brand. A true collaborator." },
 ];
 const PROJECTS = [
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-1.jpg", tag: "WordPress Development", title: "Business Website Design & Development", desc: "A business-focused website project built around clear navigation, responsive WordPress layouts, and a professional user experience. The goal is to help visitors understand the service and take the next step." },
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-2.jpg", tag: "Responsive Web Design", title: "Responsive Website Interface", desc: "A modern website experience designed to adapt across desktop, tablet, and mobile screens, combining structured content, readable typography, and consistent visual styling." },
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-3.jpg", tag: "Frontend Development", title: "Modern Frontend Development", desc: "A frontend development showcase focused on clean implementation, reusable interface components, responsive behavior, and smooth interactions using modern web technologies." },
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-4.jpg", tag: "UI/UX Design", title: "User-Centered UI/UX Design", desc: "A UI/UX design concept focused on intuitive navigation, accessible interface patterns, and a consistent visual system that makes digital products easier to use." },
+  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-1.jpg", tag: "Development Coaches", title: "Digital Transformation Advisors", desc: "A complete brand-to-web transformation for a consulting firm — strategy-led design, lightning-fast WordPress build, and a booking flow that turned visitors into clients." },
+  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-2.jpg", tag: "Web Design", title: "A Curated Selection of Signature Work", desc: "A showcase platform built around the work itself — immersive imagery, editorial typography, and a responsive grid that keeps every project looking its best on any screen." },
+  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-3.jpg", tag: "Development Web", title: "Thoughtful Design, Engineered to Perform", desc: "My work is driven by the belief that thoughtful design and clean engineering belong together — this build ships sub-second loads with pixel-perfect fidelity to the mockups." },
+  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-4.jpg", tag: "UI/UX Design", title: "Interfaces Built Around Real People", desc: "From startups to established companies, I have had the privilege of bringing diverse visions to life — research-driven UX, accessible components, and interfaces users actually enjoy." },
 ];
 const PILLARS = [
-  { icon: "layers", title: "UI/UX & Website Design", text: "I design responsive website interfaces with clear layouts, consistent visual systems, and user-focused navigation to make every interaction straightforward." },
-  { icon: "badge", title: "Next.js, Node.js & WordPress", text: "I build modern web applications and business websites with Next.js, Node.js, React, and WordPress, choosing the right technology for each project's needs." },
-  { icon: "pen", title: "Technical SEO & Website Care", text: "I help improve website foundations through technical SEO, page-speed optimization, hosting configuration, security checks, backups, and ongoing maintenance." },
+  { icon: "layers", title: "UI / Visual Design", text: "My work is driven by the belief that thoughtful design and strategic planning can empower brands — strategic planning can empower brands." },
+  { icon: "badge", title: "Web Design", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in responsive web design." },
+  { icon: "pen", title: "Motion Design", text: "Each project here showcases my commitment to excellence and adaptability, tailored to meet each client's unique needs." },
 ];
 const PROCESS = [
-  { n: "01", title: "Project Discovery", text: "We discuss your business, target audience, website requirements, and goals to define the right project scope and direction." },
-  { n: "02", title: "Design & Development", text: "I plan the user experience, create the interface, and develop a responsive website using the most suitable web technologies." },
-  { n: "03", title: "Launch & Optimization", text: "I prepare the website for launch, check its performance and responsiveness, and help with hosting, technical SEO, and ongoing improvements." },
+  { n: "01", title: "Discovery Call", text: "We discuss your practice, patients, and goals to build a solid foundation." },
+  { n: "02", title: "Design & Build", text: "I engineer a high-performance website that mirrors your professional expertise." },
+  { n: "03", title: "Launch & Optimize", text: "Your site goes live with ongoing optimization to ensure peak performance." },
 ];
 const ORBIT_TOOLS = [
   { label: "WordPress", angle: -90, glyph: "wordpress" },
@@ -869,8 +869,8 @@ const CONTACT_INFO = [
   { label: "Phone", value: "0300-0000000", href: "tel:03000000000" },
   { label: "Address", value: "Bhutta Colony, Multan" },
 ];
-const HERO_WORDS = ["Next.js Developer", "WordPress Specialist", "UI/UX & SEO"];
-const HERO_LEAD = "I am a web developer specializing in Next.js, Node.js, and WordPress, with a focus on responsive UI/UX design, website hosting, maintenance, and technical SEO. I build and improve websites that are fast, accessible, easy to manage, and designed to support real business goals.";
+const HERO_WORDS = ["Content Writer", "Developer", "Designer"];
+const HERO_LEAD = "A personal portfolio is a collection of your work, achievements, and skills that highlights your abilities and professional growth. It serves as a living record of my journey — design, code, and everything in between.";
 
 /* ------------------------------ icons ------------------------------ */
 function Brand({ name, size = 18 }) {
@@ -2455,9 +2455,9 @@ export default function Page() {
         <section id="Services" className="op-section">
           <div className="op-container">
             <Reveal><Kicker>What I Do</Kicker></Reveal>
-            <Reveal delay={60}><h2 className="op-h2">Web Development & Digital Services</h2></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Services That Move Brands</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">Explore professional web development services, from Next.js and Node.js applications to WordPress websites, UI/UX design, hosting, website maintenance, and technical SEO.</p>
+              <p className="op-section-lead">Design, development and strategy — delivered end to end. Hover a card to flip it and see the track record.</p>
             </Reveal>
             <div className="op-services-grid">
               {SERVICES.map((s, i) => (
@@ -2497,17 +2497,17 @@ export default function Page() {
         <section id="About" className="op-section">
           <div className="op-container">
             <Reveal><Kicker>About Me</Kicker></Reveal>
-            <Reveal delay={60}><h2 className="op-h2">About Omar — Web Developer & WordPress Specialist</h2></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Inspiring The World One Project</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">I work across modern web development and website management, combining Next.js, Node.js, WordPress, UI/UX design, hosting, and SEO to create useful digital experiences for businesses.</p>
+              <p className="op-section-lead">Business consulting consultants provide expert advice and guidance to help businesses improve their performance, efficiency, and organization.</p>
             </Reveal>
             <div className="op-skills-grid">
               <Reveal from="left">
-                <h3 className="op-skills-h">UI/UX & Website Design Skills</h3>
+                <h3 className="op-skills-h">My Design Skills</h3>
                 {SKILLS_DESIGN.map(([n, v], i) => <SkillBar key={n} name={n} value={v} delay={i * 100} />)}
               </Reveal>
               <Reveal from="right">
-                <h3 className="op-skills-h">Web Development Skills</h3>
+                <h3 className="op-skills-h">My Development Skills</h3>
                 {SKILLS_DEV.map(([n, v], i) => <SkillBar key={n} name={n} value={v} delay={i * 100} />)}
               </Reveal>
             </div>
@@ -2528,7 +2528,7 @@ export default function Page() {
                   <Shot
                     className="op-ken"
                     src="https://omar.free.nf/wp-content/uploads/2026/04/latest-services-user-image.png"
-                    alt="Omar, web developer specializing in Next.js, Node.js, and WordPress"
+                    alt="Omar — portrait"
                     label="Omar · WordPress Developer"
                   />
                 </div>
@@ -2540,9 +2540,9 @@ export default function Page() {
         <section id="Resume" className="op-section">
           <div className="op-container">
             <Reveal><Kicker>Experience</Kicker></Reveal>
-            <Reveal delay={60}><h2 className="op-h2">Web Development Experience</h2></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Where I Have Worked</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">My experience covers UI/UX design, WordPress development, and building responsive websites with modern JavaScript technologies.</p>
+              <p className="op-section-lead">Roles that shaped how I design, build and ship — from pixel-perfect interfaces to production WordPress.</p>
             </Reveal>
             <div className="op-resume-grid">
               <div className="op-exp-cards">
@@ -2576,9 +2576,9 @@ export default function Page() {
         <section id="Portfolio" className="op-section">
           <div className="op-container">
             <Reveal><Kicker>Selected Work</Kicker></Reveal>
-            <Reveal delay={60}><h2 className="op-h2">Selected Web Development & Design Projects</h2></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Transforming Ideas into Exceptional</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">Explore selected work across WordPress development, responsive web design, frontend engineering, and UI/UX. Each project demonstrates a practical approach to design, usability, and website performance.</p>
+              <p className="op-section-lead">In this portfolio, you will find a curated selection of projects that highlight my skills across design and development.</p>
             </Reveal>
             <div className="op-showcase">
               {PROJECTS.map((p, i) => {
@@ -2601,7 +2601,7 @@ export default function Page() {
             </div>
             {/* ---------------- ELEVATED · FULL-BLEED ROWS ---------------- */}
             <Reveal className="op-center op-subhead">
-              <h2 className="op-h2">Web Design, Development & Optimization</h2>
+              <h2 className="op-h2">Elevated Designs, Personalized Experiences</h2>
             </Reveal>
             <div className="op-pillars-stack">
               {PILLARS.map((p, i) => (
@@ -2620,7 +2620,7 @@ export default function Page() {
               ))}
             </div>
             <Reveal className="op-center op-subhead" delay={60}>
-              <h2 className="op-h2">A Clear Website Design & Development Process</h2>
+              <h2 className="op-h2">A Smooth, Stress-Free Design Process</h2>
             </Reveal>
             <Reveal delay={120}>
               <div className="op-process">
@@ -2647,9 +2647,9 @@ export default function Page() {
           <div className="op-contact-overlay" aria-hidden="true" />
           <div className="op-container">
             <Reveal className="op-center"><Kicker>Get In Touch</Kicker></Reveal>
-            <Reveal className="op-center" delay={60}><h2 className="op-h2">Let’s Build Your Next Website</h2></Reveal>
+            <Reveal className="op-center" delay={60}><h2 className="op-h2">Let Us Build Something Great</h2></Reveal>
             <Reveal className="op-center" delay={120}>
-              <p className="op-section-lead">Need a Next.js application, WordPress website, UI/UX design, hosting support, or technical SEO? Share your project details and let’s discuss how I can help.</p>
+              <p className="op-section-lead">Tell me about your project and I will get back to you within one business day.</p>
             </Reveal>
             <Reveal delay={160}><ContactForm /></Reveal>
           </div>
@@ -2660,7 +2660,7 @@ export default function Page() {
         <div className="op-container">
           <div className="op-footer-grid">
             <Reveal from="left">
-              <h2 className="op-footer-h">Get Ready to  <em>Create Great</em></h2>
+              <h2 className="op-footer-h">Get Ready <br />To Create <em>Great</em></h2>
             </Reveal>
             <Reveal delay={70}>
               <h3 className="op-footer-sub"><span className="op-wipe">Contact</span></h3>
