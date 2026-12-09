@@ -2660,7 +2660,7 @@ export default function Page() {
         <div className="op-container">
           <div className="op-footer-grid">
             <Reveal from="left">
-              <h2 className="op-footer-h">Ready to <br />Build a <em>Better Website?</em></h2>
+              <h2 className="op-footer-h">Get Ready to  <em>Create Great</em></h2>
             </Reveal>
             <Reveal delay={70}>
               <h3 className="op-footer-sub"><span className="op-wipe">Contact</span></h3>
