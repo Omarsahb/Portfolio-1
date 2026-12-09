@@ -1,11 +1,13 @@
+
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: "https://omar-wb.vercel.app/",
+      url: "https://YOUR-DOMAIN.com",
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
     },
-]
+  ];
+}
