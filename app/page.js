@@ -810,19 +810,19 @@ const SERVICES = [
   { icon: "desktop", title: "Web Designs", stat: "120 Projects" },
 ];
 const STATS = [
-  { title: "25 Years of Experience", text: "Business consulting consultants provide expert advice and guidance to help businesses improve their performance and efficiency." },
-  { title: "1,000+ Our Satisfied Clients", text: "Through team effort and group work, we have been able to satisfy a large number of our clients across the globe." },
+  { title: "25 Years of Experience", text: "Proven web design and development expertise that helps businesses improve website performance, search visibility, and growth." },
+  { title: "1,000+ Our Satisfied Clients", text: "Through clear communication and reliable delivery, I have helped a large number of clients across the globe launch better websites." },
 ];
 const SKILLS_DESIGN = [["Photoshop", 100], ["Figma", 95], ["Adobe XD", 80], ["Adobe Illustrator", 85]];
 const SKILLS_DEV = [["HTML", 100], ["CSS", 95], ["JavaScript", 80], ["WordPress", 85]];
 const STORY = [
-  { n: "01.", title: "A Portfolio of Creativity", text: "Business consulting consultants provide expert advice and guidance to help businesses improve their performance and efficiency." },
-  { n: "02.", title: "My Portfolio of Innovation", text: "My work is driven by the belief that thoughtful design and strategic planning can empower brands and transform businesses." },
-  { n: "03.", title: "A Showcase of My Projects", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in responsive web design and development." },
+  { n: "01.", title: "Creative Web Design", text: "Custom website designs built around your brand, your audience, and clear goals that improve engagement and conversions." },
+  { n: "02.", title: "Modern Web Development", text: "My work is driven by the belief that thoughtful design and clean, SEO-friendly code can empower brands and grow businesses." },
+  { n: "03.", title: "Fast, Responsive Websites", text: "Every project is mobile-first, speed-optimized, and built to rank — highlighting my skills in responsive web design and development." },
 ];
 const EXPERIENCE = [
   { role: "UI/UX Designer", company: "Soft Tech", years: "2 Years", text: "Designing interfaces people love — component systems, prototypes, and pixel-perfect handoffs that turned rough ideas into shipped product screens." },
-  { role: "Web Developer", company: "ModernTech", years: "3 Years", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in modern, performant web development." },
+  { role: "Web Developer", company: "ModernTech", years: "3 Years", text: "Building custom WordPress themes, Elementor sites, and WooCommerce stores — modern, performant web development focused on speed and SEO." },
 ];
 const TIMELINE = [
   { icon: "desktop", date: "2021 – Present", title: "WordPress Development", text: "5+ years building fast, secure WordPress sites — custom themes, Elementor builds, and WooCommerce stores tuned for speed, stability, and SEO." },
@@ -841,20 +841,20 @@ const TESTIMONIALS = [
   { initials: "EM", name: "Emily C.", role: "Content Strategist", text: "He turned our Figma mocks into a living, breathing site — accessible, responsive, and exactly on brand. A true collaborator." },
 ];
 const PROJECTS = [
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-1.jpg", tag: "Development Coaches", title: "Digital Transformation Advisors", desc: "A complete brand-to-web transformation for a consulting firm — strategy-led design, lightning-fast WordPress build, and a booking flow that turned visitors into clients." },
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-2.jpg", tag: "Web Design", title: "A Curated Selection of Signature Work", desc: "A showcase platform built around the work itself — immersive imagery, editorial typography, and a responsive grid that keeps every project looking its best on any screen." },
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-3.jpg", tag: "Development Web", title: "Thoughtful Design, Engineered to Perform", desc: "My work is driven by the belief that thoughtful design and clean engineering belong together — this build ships sub-second loads with pixel-perfect fidelity to the mockups." },
-  { img: "https://omar.free.nf/wp-content/uploads/2026/04/portfoli-img-4.jpg", tag: "UI/UX Design", title: "Interfaces Built Around Real People", desc: "From startups to established companies, I have had the privilege of bringing diverse visions to life — research-driven UX, accessible components, and interfaces users actually enjoy." },
+  { img: "/p1.jpg", tag: "Consulting Website", title: "Digital Transformation Advisors", desc: "A complete brand-to-web transformation for a consulting firm — strategy-led design, lightning-fast WordPress build, and a booking flow that turned visitors into clients." },
+  { img: "/p2.jpg", tag: "Web Design", title: "A Curated Selection of Signature Work", desc: "A showcase platform built around the work itself — immersive imagery, editorial typography, and a responsive grid that keeps every project looking its best on any screen." },
+  { img: "/p3.jpg", tag: "Web Development", title: "Thoughtful Design, Engineered to Perform", desc: "Proof that thoughtful design and clean engineering belong together — this WordPress build ships sub-second loads with pixel-perfect fidelity to the mockups." },
+  { img: "/p4.jpg", tag: "UI/UX Design", title: "Interfaces Built Around Real People", desc: "From startups to established companies, I bring diverse visions to life — research-driven UX design, accessible components, and interfaces users actually enjoy." },
 ];
 const PILLARS = [
-  { icon: "layers", title: "UI / Visual Design", text: "My work is driven by the belief that thoughtful design and strategic planning can empower brands — strategic planning can empower brands." },
-  { icon: "badge", title: "Web Design", text: "In this portfolio, you will find a curated selection of projects that highlight my skills in responsive web design." },
-  { icon: "pen", title: "Motion Design", text: "Each project here showcases my commitment to excellence and adaptability, tailored to meet each client's unique needs." },
+  { icon: "layers", title: "UI / Visual Design", text: "Thoughtful UI and visual design that strengthens your brand, builds trust, and guides every visitor toward taking action." },
+  { icon: "badge", title: "Web Design", text: "Custom, responsive web design that looks sharp on every device and is built for speed, accessibility, and SEO." },
+  { icon: "pen", title: "Motion Design", text: "Subtle, purposeful motion design and animation that brings interfaces to life without slowing your website down." },
 ];
 const PROCESS = [
-  { n: "01", title: "Discovery Call", text: "We discuss your practice, patients, and goals to build a solid foundation." },
-  { n: "02", title: "Design & Build", text: "I engineer a high-performance website that mirrors your professional expertise." },
-  { n: "03", title: "Launch & Optimize", text: "Your site goes live with ongoing optimization to ensure peak performance." },
+  { n: "01", title: "Discovery Call", text: "We discuss your business, audience, and goals to build a solid foundation." },
+  { n: "02", title: "Design & Build", text: "I design and build a high-performance website that reflects your brand and expertise." },
+  { n: "03", title: "Launch & Optimize", text: "Your site goes live with SEO and speed optimization to ensure peak performance." },
 ];
 const ORBIT_TOOLS = [
   { label: "WordPress", angle: -90, glyph: "wordpress" },
@@ -870,7 +870,7 @@ const CONTACT_INFO = [
   { label: "Address", value: "Bhutta Colony, Multan" },
 ];
 const HERO_WORDS = ["Content Writer", "Developer", "Designer"];
-const HERO_LEAD = "A personal portfolio is a collection of your work, achievements, and skills that highlights your abilities and professional growth. It serves as a living record of my journey — design, code, and everything in between.";
+const HERO_LEAD = "Freelance WordPress developer and UI/UX web designer based in Multan, Pakistan. I design and build fast, responsive, SEO-friendly websites that help businesses rank higher, load quicker, and turn visitors into loyal clients.";
 
 /* ------------------------------ icons ------------------------------ */
 function Brand({ name, size = 18 }) {
@@ -1437,9 +1437,20 @@ function TiltCard() {
   );
 }
 
+/* hero bg video — emitted as raw HTML so `muted autoplay` exist in the server
+   markup and the browser starts fetching + playing before React hydrates */
+const HERO_VIDEO_HTML = '<video class="op-video" src="/banner.mp4" autoplay muted loop playsinline preload="auto" fetchpriority="high" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>';
+
 /* v4: GSAP-driven hero entrance, synced with the preloader */
 function Hero() {
   const rootRef = useRef(null);
+  useEffect(() => {
+    const v = rootRef.current && rootRef.current.querySelector(".op-video");
+    if (!v) return;
+    v.muted = true;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+  }, []);
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -1500,7 +1511,11 @@ function Hero() {
   }, []);
   return (
     <section id="Home" className="op-hero" ref={rootRef}>
-      <video className="op-video" src="/banner.mp4" autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />
+      <div
+        style={{ display: "contents" }}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: HERO_VIDEO_HTML }}
+      />
       <div className="op-hero-overlay" aria-hidden="true"><div className="op-hero-sweep" /></div>
       <div className="op-container op-hero-grid">
         <div>
@@ -2425,6 +2440,26 @@ function CustomCursor() {
   );
 }
 
+/* below-the-fold bg video: no download until it's near the viewport */
+function LazyBgVideo({ src }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      v.src = src;
+      v.muted = true;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    }, { rootMargin: "600px 0px" });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+  return <video ref={ref} className="op-video" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />;
+}
+
 /* -------------------------------- page -------------------------------- */
 export default function Page() {
   const [year, setYear] = useState(2026);
@@ -2455,9 +2490,9 @@ export default function Page() {
         <section id="Services" className="op-section">
           <div className="op-container">
             <Reveal><Kicker>What I Do</Kicker></Reveal>
-            <Reveal delay={60}><h2 className="op-h2">Services That Move Brands</h2></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Web Design &amp; SEO Services</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">Design, development and strategy — delivered end to end. Hover a card to flip it and see the track record.</p>
+              <p className="op-section-lead">WordPress development, UI/UX design and SEO — delivered end to end. Hover a card to flip it and see the track record.</p>
             </Reveal>
             <div className="op-services-grid">
               {SERVICES.map((s, i) => (
@@ -2497,9 +2532,9 @@ export default function Page() {
         <section id="About" className="op-section">
           <div className="op-container">
             <Reveal><Kicker>About Me</Kicker></Reveal>
-            <Reveal delay={60}><h2 className="op-h2">Inspiring The World One Project</h2></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Web Designer &amp; WordPress Expert</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">Business consulting consultants provide expert advice and guidance to help businesses improve their performance, efficiency, and organization.</p>
+              <p className="op-section-lead">I'm Omar, a web designer and WordPress developer helping businesses improve their online presence, website performance, and conversions.</p>
             </Reveal>
             <div className="op-skills-grid">
               <Reveal from="left">
@@ -2527,8 +2562,8 @@ export default function Page() {
                   <span className="op-ring-deco" aria-hidden="true" />
                   <Shot
                     className="op-ken"
-                    src="https://omar.free.nf/wp-content/uploads/2026/04/latest-services-user-image.png"
-                    alt="Omar — portrait"
+                    src="/expert.jpg"
+                    alt="Omar — WordPress developer and web designer in Multan, Pakistan"
                     label="Omar · WordPress Developer"
                   />
                 </div>
@@ -2542,7 +2577,7 @@ export default function Page() {
             <Reveal><Kicker>Experience</Kicker></Reveal>
             <Reveal delay={60}><h2 className="op-h2">Where I Have Worked</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">Roles that shaped how I design, build and ship — from pixel-perfect interfaces to production WordPress.</p>
+              <p className="op-section-lead">Roles that shaped how I design, build and ship — from pixel-perfect UI/UX design to production WordPress websites.</p>
             </Reveal>
             <div className="op-resume-grid">
               <div className="op-exp-cards">
@@ -2561,8 +2596,8 @@ export default function Page() {
                   <span className="op-ring-deco" aria-hidden="true" />
                   <Shot
                     className="op-ken"
-                    src="https://omar.free.nf/wp-content/uploads/2026/04/expert-img.jpg"
-                    alt="Working on a project"
+                    src="/expert2.png"
+                    alt="Omar building a responsive WordPress website"
                     label="Craft · Code · Launch"
                   />
                 </div>
@@ -2576,9 +2611,9 @@ export default function Page() {
         <section id="Portfolio" className="op-section">
           <div className="op-container">
             <Reveal><Kicker>Selected Work</Kicker></Reveal>
-            <Reveal delay={60}><h2 className="op-h2">Transforming Ideas into Exceptional</h2></Reveal>
+            <Reveal delay={60}><h2 className="op-h2">Web Design Portfolio &amp; Case Studies</h2></Reveal>
             <Reveal delay={120}>
-              <p className="op-section-lead">In this portfolio, you will find a curated selection of projects that highlight my skills across design and development.</p>
+              <p className="op-section-lead">Explore a curated selection of website design and WordPress development projects that highlight real results for real clients.</p>
             </Reveal>
             <div className="op-showcase">
               {PROJECTS.map((p, i) => {
@@ -2620,7 +2655,7 @@ export default function Page() {
               ))}
             </div>
             <Reveal className="op-center op-subhead" delay={60}>
-              <h2 className="op-h2">A Smooth, Stress-Free Design Process</h2>
+              <h2 className="op-h2">A Smooth, Stress-Free Web Design Process</h2>
             </Reveal>
             <Reveal delay={120}>
               <div className="op-process">
@@ -2643,13 +2678,13 @@ export default function Page() {
         <Testimonials />
         {/* ---------------- CONTACT ---------------- */}
         <section id="Contact" className="op-section">
-          <video className="op-video" src="/banner2.mp4" autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />
+          <LazyBgVideo src="/banner2.mp4" />
           <div className="op-contact-overlay" aria-hidden="true" />
           <div className="op-container">
             <Reveal className="op-center"><Kicker>Get In Touch</Kicker></Reveal>
-            <Reveal className="op-center" delay={60}><h2 className="op-h2">Let Us Build Something Great</h2></Reveal>
+            <Reveal className="op-center" delay={60}><h2 className="op-h2">Let's Build Your Next Website</h2></Reveal>
             <Reveal className="op-center" delay={120}>
-              <p className="op-section-lead">Tell me about your project and I will get back to you within one business day.</p>
+              <p className="op-section-lead">Tell me about your website project and I will get back to you within one business day.</p>
             </Reveal>
             <Reveal delay={160}><ContactForm /></Reveal>
           </div>
