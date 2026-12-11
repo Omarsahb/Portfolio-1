@@ -777,7 +777,7 @@ text-transform:uppercase;color:#fff;white-space:nowrap;opacity:0;transition:opac
 
 /* ------------------------------ data ------------------------------ */
 const NAV = [
-  { id: "Home", label: "Home", tip: "Homepage" },
+  { id: "Home", label: "Home", tip: "Welcome" },
   { id: "Services", label: "Services", tip: "What I Do" },
   { id: "About", label: "About", tip: "About Me" },
   { id: "Resume", label: "Resume", tip: "My Experience" },
