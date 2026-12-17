@@ -773,6 +773,120 @@ text-transform:uppercase;color:#fff;white-space:nowrap;opacity:0;transition:opac
 .op-tip::after{transition:none}
 .op-header .op-social,.op-footer .op-social,.op-cube-orbit .op-orbit-chip{transition:none}
 }
+
+/* Adaptive rendering: preserve the visual language while removing perpetual GPU work on weaker devices. */
+.op-lite .op-frame-svg{display:none!important}
+.op-lite .op-aurora::before,.op-lite .op-aurora::after{animation:none!important;will-change:auto}
+.op-lite .op-sparks span:nth-child(n+5){display:none!important}
+.op-lite .op-sparks span{box-shadow:none;animation-name:opRise;animation-duration:18s;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform,opacity}
+.op-lite .op-hero .op-video{display:none!important}
+.op-lite .op-hero-overlay::after{display:none!important}
+.op-lite .op-hero-grid > div:first-child > *,.op-lite .op-hero-grid > .op-tilt{filter:none!important}
+.op-lite .op-tilt::before{animation:none!important;filter:none!important}
+.op-lite .op-process::before{animation:none!important;will-change:auto}
+.op-lite .op-step-n{animation:none!important;will-change:auto}
+.op-lite .op-ring-deco,.op-lite .op-ring-deco::before,.op-lite .op-ring-deco::after,.op-lite .op-ken img{animation:none!important;will-change:auto}
+.op-lite .op-pillar-icon::after,.op-lite .op-svc-icon::after{animation:none!important}
+.op-lite .op-cube-orbit .op-orbit-ring,.op-lite .op-cube-orbit .op-orbit-badge{animation:none!important;will-change:auto}
+.op-lite .op-cube-shadow{filter:none!important}
+.op-lite .op-sticker{filter:none!important;box-shadow:inset 0 1px 3px rgba(255,255,255,.16),inset 0 -3px 5px rgba(0,0,0,.24)}
+.op-lite .op-tc-card,.op-lite .op-tc-inner,.op-lite .op-tc-avatar,.op-lite .op-tc-shine{will-change:auto}
+.op-lite .op-tc-card{filter:none!important;box-shadow:0 14px 30px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.07)}
+.op-lite .op-tc-shine,.op-lite .op-glow-borderbox,.op-lite .op-glow-cursor{display:none!important}
+.op-lite .op-tip::after{display:none!important}
+.op-lite .op-preloader-spinner,.op-lite .op-preloader-word span{animation:none!important}
+.op-lite .op-btnx-text .op-ch{will-change:auto}
+.op-lite .op-reveal::before{background-size:22px 22px;mask-image:none;opacity:0}
+.op-lite .op-reveal.is-in :is(h2,h3,.op-section-lead,.op-stat-text,.op-footer-h,.op-kicker){filter:none!important}
+.op-lite .op-reveal.is-in :is(img,.op-shot,.op-project-media,.op-project-image){animation:none!important;filter:none!important;clip-path:none!important}
+.op-lite .op-reveal.is-in :is(.op-svc,.op-glow){filter:none!important}
+.op-lite .op-tc-hch,.op-lite .op-tc-w,.op-lite .op-tc-avatar{will-change:auto}
+
+@media (max-width:860px),(pointer:coarse){
+  .op{--section-gap:clamp(48px,8vw,64px);overflow-x:hidden}
+  .op-container{padding-inline:clamp(18px,5vw,28px)}
+  .op-frame{left:9px;right:9px;top:10px;border-color:rgba(19,155,253,.16)}
+  .op-frame-svg{display:none!important}
+  .op-sparks span:nth-child(n+5){display:none!important}
+  .op-sparks span{box-shadow:none;animation-name:opRise;animation-duration:18s;will-change:transform,opacity}
+  .op-aurora{inset:0}
+  .op-aurora::before{animation:none;background:radial-gradient(42% 30% at 18% 8%,rgba(19,155,253,.10),transparent 75%)}
+  .op-aurora::after{animation:none;background:radial-gradient(40% 32% at 84% 78%,rgba(122,92,255,.08),transparent 75%)}
+  .op-header-inner{gap:12px;padding-block:12px}
+  .op-logo img{height:42px;width:auto}
+  .op-socials{gap:clamp(10px,3vw,16px)}
+  .op-social svg{width:17px;height:17px}
+  .op-hero{min-height:auto;padding:calc(var(--header-h) + 32px) 0 54px;background:radial-gradient(70% 48% at 75% 15%,rgba(19,155,253,.10),transparent 75%),var(--bg)}
+  .op-hero .op-video{display:none!important}
+  .op-hero-overlay::after{display:none!important}
+  .op-hero-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+  .op-hero-grid > div:first-child{min-width:0}
+  .op-hello{font-size:clamp(22px,5vw,28px);margin-bottom:8px}
+  .op-title{font-size:clamp(42px,11vw,70px);line-height:1.06;letter-spacing:0;text-shadow:0 0 4px rgba(255,255,255,.65),0 0 14px rgba(19,155,253,.55)}
+  .op-rotator{font-size:clamp(21px,5vw,30px);flex-wrap:wrap;gap:.25em;margin-bottom:8px}
+  .op-lead{font-size:16px;line-height:1.7;margin-bottom:8px}
+  .op-hero-cta{padding:14px 28px}
+  .op-tilt{height:clamp(210px,58vw,320px);min-height:210px;max-width:100%;border-radius:12px;perspective:750px;box-shadow:inset 0 0 24px rgba(19,155,253,.04)}
+  .op-tile{width:clamp(104px,28vw,140px);height:clamp(104px,28vw,140px)}
+  .op-tile-text{font-size:clamp(22px,6vw,28px)}
+  .op-section-lead{font-size:16px;line-height:1.7;margin-bottom:30px}
+  .op-h2{font-size:clamp(28px,7vw,40px)}
+  .op-cube-wrap{height:190vh}
+  .op-cube-sticky{min-height:420px;perspective:850px}
+  .op-cube-stage{width:clamp(164px,48vw,220px);height:clamp(164px,48vw,220px)}
+  .op-cube-orbit{--orbit-size:min(78vw,360px);--chip:clamp(38px,9vw,58px)}
+  .op-orbit-ring{box-shadow:0 0 14px rgba(19,155,253,.08),inset 0 0 18px rgba(19,155,253,.04)}
+  .op-orbit-chip{box-shadow:0 0 8px rgba(19,155,253,.20),inset 0 0 8px rgba(19,155,253,.10)}
+  .op-cube-shadow{width:240px;height:100px;filter:none}
+  .op-process{margin-top:36px;border-radius:20px;box-shadow:0 10px 30px -18px rgba(19,155,253,.26)}
+  .op-process::before{animation:none;will-change:auto;filter:none;width:100%;height:100%;padding:0;top:0;left:0;transform:none;border-radius:20px;background:linear-gradient(135deg,rgba(19,155,253,.8),rgba(255,255,255,.65),rgba(19,155,253,.45));opacity:.55}
+  .op-process-inner{border-radius:18px;padding:42px 18px;gap:42px}
+  .op-step-n{animation:none;box-shadow:0 0 10px rgba(19,155,253,.22)}
+  .op-ring-deco,.op-ring-deco::before,.op-ring-deco::after,.op-ken img{animation:none!important}
+  .op-project-row{gap:24px}
+  .op-project-desc,.op-exp-text,.op-pillar-text{font-size:15.5px;line-height:1.7}
+  .op-shot,.op-project-media{border-radius:12px}
+  .op-glow-borderbox,.op-glow-cursor{display:none!important}
+  .op-tc-card{will-change:auto;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .op-tc-inner,.op-tc-avatar,.op-tc-shine{will-change:auto}
+  .op-tc-shine{display:none}
+  .op-footer-grid{gap:32px}
+}
+@media (max-width:560px){
+  .op-header-inner{padding-block:10px}
+  .op-logo img{height:36px}
+  .op-socials{gap:10px}
+  .op-social svg{width:16px;height:16px}
+  .op-burger{padding:8px}
+  .op-hero{padding-top:calc(var(--header-h) + 26px);padding-bottom:44px}
+  .op-hero-grid{gap:22px}
+  .op-title{font-size:clamp(38px,10.8vw,54px)}
+  .op-rotator{font-size:clamp(18px,5vw,24px)}
+  .op-lead{font-size:15px}
+  .op-tilt{height:220px;min-height:200px}
+  .op-container{padding-inline:18px}
+  .op-section{padding-block:48px}
+  .op-services-grid,.op-stats-grid{gap:16px}
+  .op-pillar-row{padding-inline:18px}
+  .op-btnx{max-width:100%;white-space:normal;text-align:center;padding:14px 22px}
+  .op-form{gap:16px}
+  .op-input,.op-textarea{font-size:16px}
+  .op-footer-bottom{gap:12px}
+}
+@media (max-width:390px){
+  .op-socials{gap:8px}
+  .op-logo img{height:33px}
+  .op-title{font-size:clamp(35px,10vw,42px)}
+  .op-hero-cta{width:100%;justify-content:center}
+  .op-cube-stage{width:168px;height:168px}
+  .op-cube-orbit{--orbit-size:76vw;--chip:36px}
+  .op-tc-card{padding-inline:18px}
+}
+@media (hover:none),(pointer:coarse){
+  .op-pillar-row:hover{transform:none;box-shadow:none}
+  .op-svc:hover .op-svc-flip{transform:none}
+  .op-cube-orbit .op-orbit-chip:hover{transform:none;box-shadow:0 0 8px rgba(19,155,253,.20),inset 0 0 8px rgba(19,155,253,.10)}
+}
 `;
 
 /* ------------------------------ data ------------------------------ */
@@ -963,6 +1077,18 @@ null fallback so CSS/IO animations keep the page alive
 const GSAP_CDN = "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js";
 const ST_CDN = "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js";
 let gsapPromise = null;
+function isLowPowerDevice() {
+  if (typeof window === "undefined") return false;
+  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+  const narrowScreen = window.matchMedia("(max-width: 860px)").matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const saveData = Boolean(connection && connection.saveData);
+  const cores = Number(navigator.hardwareConcurrency || 0);
+  const memory = Number(navigator.deviceMemory || 0);
+  return coarsePointer || narrowScreen || reducedMotion || saveData || (cores > 0 && cores <= 4) || (memory > 0 && memory <= 4);
+}
+
 function loadGsap() {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (window.gsap && window.ScrollTrigger) {
@@ -1399,11 +1525,18 @@ function Header() {
 function RotatingWords() {
   const [state, setState] = useState({ i: 0, prev: -1 });
   useEffect(() => {
-    const id = setInterval(
-      () => setState((s) => ({ i: (s.i + 1) % HERO_WORDS.length, prev: s.i })),
-      2500
-    );
-    return () => clearInterval(id);
+    let id = null;
+    const tick = () => setState((s) => ({ i: (s.i + 1) % HERO_WORDS.length, prev: s.i }));
+    const sync = () => {
+      if (id != null) window.clearInterval(id);
+      id = document.visibilityState === "hidden" ? null : window.setInterval(tick, 2500);
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      if (id != null) window.clearInterval(id);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, []);
   return (
     <h3 className="op-rotator">
@@ -1451,24 +1584,72 @@ function TiltCard() {
   );
 }
 
-/* hero bg video — emitted as raw HTML so `muted autoplay` exist in the server
-   markup and the browser starts fetching + playing before React hydrates */
-const HERO_VIDEO_HTML = '<video class="op-video" src="/banner.mp4" autoplay muted loop playsinline preload="auto" fetchpriority="high" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>';
+/* Hero video element is present in the markup, but its source is attached lazily
+   only on capable devices after the hero enters the viewport. */
+const HERO_VIDEO_HTML = '<video class="op-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>';
 
 /* v4: GSAP-driven hero entrance, synced with the preloader */
 function Hero() {
   const rootRef = useRef(null);
   useEffect(() => {
-    const v = rootRef.current && rootRef.current.querySelector(".op-video");
-    if (!v) return;
-    v.muted = true;
-    const p = v.play();
-    if (p && p.catch) p.catch(() => {});
+    const root = rootRef.current;
+    const v = root && root.querySelector(".op-video");
+    if (!v || isLowPowerDevice()) return;
+
+    let started = false;
+    let scheduled = false;
+    let observer = null;
+    let idleId = null;
+    let timeoutId = null;
+    const startVideo = () => {
+      scheduled = false;
+      if (started || document.visibilityState === "hidden") return;
+      started = true;
+      v.src = "/banner.mp4";
+      v.load();
+      const play = () => {
+        v.muted = true;
+        const promise = v.play();
+        if (promise && promise.catch) promise.catch(() => {});
+      };
+      if (v.readyState >= 2) play();
+      else v.addEventListener("loadeddata", play, { once: true });
+    };
+    const scheduleVideo = () => {
+      if (started || scheduled || document.visibilityState === "hidden") return;
+      scheduled = true;
+      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(startVideo, { timeout: 2200 });
+      else timeoutId = window.setTimeout(startVideo, 250);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") v.pause();
+      else scheduleVideo();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        scheduleVideo();
+      }, { rootMargin: "80px 0px" });
+      observer.observe(root);
+    } else {
+      scheduleVideo();
+    }
+    return () => {
+      if (observer) observer.disconnect();
+      if (idleId != null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      if (timeoutId != null) window.clearTimeout(timeoutId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    };
   }, []);
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (isLowPowerDevice()) return;
     let disposed = false, ctx = null, unsub = null, failsafe = null;
     loadGsap().then((res) => {
       if (disposed || !res) return;
@@ -1620,6 +1801,7 @@ function CubeSection() {
     const dots = Array.from(dotsWrap.children);
     const S = 90;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lowPower = isLowPowerDevice();
     const LIGHT = norm([0.4, 0.7, 0.75]);
     const clone = () => stickers.map((s) => ({ center: [...s.center], normal: [...s.normal], right: [...s.right], up: [...s.up] }));
     const scramble = [
@@ -1651,9 +1833,11 @@ function CubeSection() {
       if (!el) return;
       const t = `matrix3d(${right[0].toFixed(4)},${right[1].toFixed(4)},${right[2].toFixed(4)},0,${up[0].toFixed(4)},${up[1].toFixed(4)},${up[2].toFixed(4)},0,${normal[0].toFixed(4)},${normal[1].toFixed(4)},${normal[2].toFixed(4)},0,${center[0].toFixed(2)},${center[1].toFixed(2)},${center[2].toFixed(2)},1)`;
       if (t !== lastT[i]) { el.style.transform = t; lastT[i] = t; }
-      const lit = normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2];
-      const b = String(Math.round((0.62 + Math.max(0, lit) * 0.5) * 20) / 20);
-      if (b !== lastB[i]) { el.style.filter = `brightness(${b})`; lastB[i] = b; }
+      if (!lowPower) {
+        const lit = normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2];
+        const b = String(Math.round((0.62 + Math.max(0, lit) * 0.5) * 20) / 20);
+        if (b !== lastB[i]) { el.style.filter = `brightness(${b})`; lastB[i] = b; }
+      }
     };
     let lastP = -1, lastMove = -1, lastStage = "", lastPin = "", lastHint = "", lastDotsVis = "", lastSolved = false;
     const render = (p, force) => {
@@ -1727,10 +1911,10 @@ function CubeSection() {
       if (!visible) return;
       const target = progress();
       if (!initialized) { current = target; initialized = true; }
-      current += (target - current) * 0.16;
+      current += (target - current) * (lowPower ? 1 : 0.16);
       if (Math.abs(target - current) < 0.0006) current = target;
       render(current, false);
-      if (current !== target) raf = requestAnimationFrame(loop);
+      if (!lowPower && current !== target) raf = requestAnimationFrame(loop);
     };
     const kick = () => { if (visible && raf == null) raf = requestAnimationFrame(loop); };
     const io = new IntersectionObserver(
@@ -1863,7 +2047,9 @@ function TimelineSection() {
         if (raf) cancelAnimationFrame(raf);
       };
     };
-    loadGsap().then((res) => {
+    if (isLowPowerDevice()) {
+      extraCleanup = vanilla();
+    } else loadGsap().then((res) => {
       if (disposed) return;
       if (!res) { extraCleanup = vanilla(); return; }
       const { gsap, ScrollTrigger } = res;
@@ -1945,23 +2131,12 @@ TESTIMONIALS — GSAP text choreography + magnetic / tilt hovers
 Works with the existing TESTIMONIALS data and op-tc-* styles;
 GSAP loads from CDN once and degrades gracefully to the CSS carousel.
 ============================================================ */
-const TC_GSAP_URL = "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js";
 let tcGsapPromise = null;
 function loadTcGsap() {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (window.gsap) return Promise.resolve(window.gsap);
   if (!tcGsapPromise) {
-    tcGsapPromise = new Promise((resolve) => {
-      let settled = false;
-      const done = (v) => { if (!settled) { settled = true; resolve(v); } };
-      const bail = setTimeout(() => done(null), 7000);
-      const s = document.createElement("script");
-      s.src = TC_GSAP_URL;
-      s.async = true;
-      s.onload = () => { clearTimeout(bail); done(window.gsap || null); };
-      s.onerror = () => { clearTimeout(bail); done(null); };
-      document.head.appendChild(s);
-    });
+    tcGsapPromise = loadGsap().then((result) => result?.gsap || window.gsap || null);
   }
   return tcGsapPromise;
 }
@@ -2001,7 +2176,7 @@ function Testimonials() {
   /* ---------------- load GSAP once ---------------- */
   useEffect(() => {
     let alive = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (isLowPowerDevice()) return;
     loadTcGsap().then((g) => { if (alive && g) setGsap(g); });
     return () => {
       alive = false;
@@ -2459,7 +2634,7 @@ function LazyBgVideo({ src }) {
   const ref = useRef(null);
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || isLowPowerDevice()) return;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
@@ -2477,9 +2652,16 @@ function LazyBgVideo({ src }) {
 /* -------------------------------- page -------------------------------- */
 export default function Page() {
   const [year, setYear] = useState(2026);
+  const [liteMode, setLiteMode] = useState(false);
   useEffect(() => { setYear(new Date().getFullYear()); }, []);
+  useEffect(() => {
+    const updateProfile = () => setLiteMode(isLowPowerDevice());
+    updateProfile();
+    window.addEventListener("resize", updateProfile, { passive: true });
+    return () => window.removeEventListener("resize", updateProfile);
+  }, []);
   return (
-    <div className="op">
+    <div className={`op${liteMode ? " op-lite" : ""}`}>
       <style>{CSS}</style>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -2490,13 +2672,15 @@ export default function Page() {
       <Preloader />
       <div className="op-aurora" aria-hidden="true" />
       <div className="op-sparks" aria-hidden="true">
-        {Array.from({ length: 20 }).map((_, i) => <span key={i} />)}
+        {Array.from({ length: liteMode ? 4 : 20 }).map((_, i) => <span key={i} />)}
       </div>
       <div className="op-frame" aria-hidden="true" />
-      <svg className="op-frame-svg" aria-hidden="true">
-        <rect className="halo" x="0" y="0" width="100%" height="100%" pathLength="100" />
-        <rect className="core" x="0" y="0" width="100%" height="100%" pathLength="100" />
-      </svg>
+      {!liteMode && (
+        <svg className="op-frame-svg" aria-hidden="true">
+          <rect className="halo" x="0" y="0" width="100%" height="100%" pathLength="100" />
+          <rect className="core" x="0" y="0" width="100%" height="100%" pathLength="100" />
+        </svg>
+      )}
       <Header />
       <main>
         <Hero />
@@ -2686,7 +2870,7 @@ export default function Page() {
             </Reveal>
           </div>
         </section>
-        {/* ------- TIMELINE (v4: GSAP + GlowCard boxes, no bg) ---------------- */}
+        {/* ---------------- TIMELINE (v4: GSAP + GlowCard boxes, no bg) ---------------- */}
         <TimelineSection />
         {/* ---------------- TESTIMONIALS ---------------- */}
         <Testimonials />
