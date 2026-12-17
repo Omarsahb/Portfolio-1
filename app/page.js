@@ -2686,7 +2686,7 @@ export default function Page() {
             </Reveal>
           </div>
         </section>
-        {/* ---------------- TIMELINE (v4: GSAP + GlowCard boxes, no bg) ---------------- */}
+        {/* ------- TIMELINE (v4: GSAP + GlowCard boxes, no bg) ---------------- */}
         <TimelineSection />
         {/* ---------------- TESTIMONIALS ---------------- */}
         <Testimonials />
